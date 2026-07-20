@@ -8,6 +8,7 @@ import Managers from "./pages/Managers";
 import Reports from "./pages/Reports";
 import BlockedProfiles from "./pages/BlockedProfiles";
 import MessageAnalytics from "./pages/MessageAnalytics";
+import QueueDashboard from "./pages/QueueDashboard"; // ✅ ADD THIS
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -45,6 +46,15 @@ export default function App() {
             <ProtectedRoute>
               {" "}
               <MessageAnalytics />
+            </ProtectedRoute>
+          }
+        />
+        {/* ✅ ADD NEW ROUTE */}
+        <Route
+          path="/manager/queue-dashboard"
+          element={
+            <ProtectedRoute>
+              <QueueDashboard />
             </ProtectedRoute>
           }
         />
