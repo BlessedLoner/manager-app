@@ -22,6 +22,12 @@ const navigationItems = [
     icon: "📨",
     roles: ["admin", "manager"],
   }, // NEW
+  {
+    name: "Queue Dashboard",
+    href: "/manager/queue-dashboard",
+    icon: "📋",
+    roles: ["admin"],
+  },
   { name: "Managers", href: "/manager/managers", icon: "👨‍💼", roles: ["admin"] },
   {
     name: "Operators",
