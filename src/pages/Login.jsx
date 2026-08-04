@@ -42,7 +42,7 @@ export default function ManagerLogin() {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-900 to-secondary-800 flex items-center justify-center p-4">
-      <div className="bg-linear-to-br from-blue-900 to-secondary-800 max-w-md w-full p-8">
+      <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Manager Portal</h1>
           <p className="text-gray-100 mt-2">Sign in to access the dashboard</p>
