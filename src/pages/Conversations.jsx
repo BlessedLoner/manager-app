@@ -648,7 +648,7 @@ export default function Conversations() {
                               {msg.fictional?.display_name || "Unknown"}
                             </td>
                             <td className="p-3 text-sm max-w-xs truncate">
-                              {msg.content || "[Image]"}
+                              {msg.content || "📷 Sent a photo"}
                             </td>
                             <td className="p-3 text-sm">
                               {new Date(msg.created_at).toLocaleTimeString()}
