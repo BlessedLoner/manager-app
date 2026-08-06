@@ -40,34 +40,6 @@ export default function Operators() {
     fetchOperators();
   }, [currentPage, searchTerm, operatorTypeFilter]); // ✅ Add operatorTypeFilter here
 
-  // const fetchOperators = async () => {
-  //   setLoading(true);
-  //   try {
-  //     // ✅ Add search term to API call
-  //     const params = new URLSearchParams({
-  //       page: currentPage,
-  //       limit: limit,
-  //     });
-  //     if (searchTerm) {
-  //       params.append("search", searchTerm);
-  //     }
-
-  //     const res = await fetch(
-  //       `http://localhost:4000/manager/operators?${params.toString()}`,
-  //     );
-  //     const data = await res.json();
-  //     if (res.ok) {
-  //       setOperators(data.operators || []);
-  //       setTotalPages(data.totalPages || 1);
-  //       setTotal(data.total || 0);
-  //     }
-  //   } catch (err) {
-  //     console.error("Error fetching operators:", err);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const fetchOperators = async () => {
     setLoading(true);
     try {
@@ -277,6 +249,7 @@ export default function Operators() {
               <option value="all">All Operators</option>
               <option value="regular">Regular Operators</option>
               <option value="poke">Poke Operators</option>
+              <option value="outreach">Outreach Operators</option>
               <option value="stopped">Stopped Operators</option>
             </select>
 
@@ -332,7 +305,9 @@ export default function Operators() {
                 ? "Regular"
                 : operatorTypeFilter === "poke"
                   ? "Poke"
-                  : "Stopped"}{" "}
+                  : operatorTypeFilter === "outreach"
+                    ? "Outreach"
+                    : "Stopped"}{" "}
               Operators
             </p>
           )}
@@ -587,6 +562,9 @@ export default function Operators() {
                   </option>
                   <option value="stopped">
                     Stopped (Re-engage inactive users)
+                  </option>
+                  <option value="outreach">
+                    Outreach (Initiate conversations with potential leads)
                   </option>
                 </select>
                 <p className="text-xs text-gray-400 mt-1">
