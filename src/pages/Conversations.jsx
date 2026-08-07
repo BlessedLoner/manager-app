@@ -21,7 +21,7 @@ export default function Conversations() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [operatorTypeFilter, setOperatorTypeFilter] = useState("all"); // ✅ NEW: operator type filter
+  const [operatorTypeFilter, setOperatorTypeFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -39,7 +39,7 @@ export default function Conversations() {
   const [loadingStats, setLoadingStats] = useState(false);
   const limit = 20;
 
-  // ✅ Reset page when filters change
+  // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedCountry, startDate, endDate, searchTerm, operatorTypeFilter]);
@@ -75,13 +75,14 @@ export default function Conversations() {
       );
       const data = await res.json();
 
-      console.log("📦 Full response:", data);
-      console.log("📦 First conversation:", data.conversations?.[0]);
+      console.log("📦 Conversations response:", data);
 
       if (res.ok) {
         setConversations(data.conversations || []);
         setTotalPages(data.totalPages || 1);
         setTotal(data.total || 0);
+      } else {
+        console.error("Error response:", data);
       }
     } catch (err) {
       console.error("Error fetching conversations:", err);
@@ -176,6 +177,42 @@ export default function Conversations() {
     setShowDetailsModal(true);
   };
 
+  // ✅ Pagination helper functions
+  const goToPage = (page) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const goToPreviousPage = () => {
+    if (currentPage > 1) {
+      goToPage(currentPage - 1);
+    }
+  };
+
+  const goToNextPage = () => {
+    if (currentPage < totalPages) {
+      goToPage(currentPage + 1);
+    }
+  };
+
+  // ✅ Get page numbers to display (shows window of 5 pages)
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisible = 5;
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    return pages;
+  };
+
   return (
     <Layout>
       <div className="p-6">
@@ -207,7 +244,6 @@ export default function Conversations() {
               className="px-3 py-2 border border-gray-300 rounded-lg"
             />
 
-            {/* ✅ NEW: Operator Type Filter Dropdown */}
             <select
               value={operatorTypeFilter}
               onChange={(e) => {
@@ -227,14 +263,14 @@ export default function Conversations() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by username..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <button
               onClick={fetchConversations}
               className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
             >
               <svg
-                className="w-6 h-6 text-text-secondary"
+                className="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -271,6 +307,9 @@ export default function Conversations() {
               Operators
             </p>
           )}
+          <p className="text-sm text-gray-400 mt-1">
+            Page {currentPage} of {totalPages}
+          </p>
         </div>
 
         {/* Table */}
@@ -338,7 +377,7 @@ export default function Conversations() {
                         {conv.operator ? (
                           <button
                             onClick={() => handleViewOperator(conv.operator)}
-                            className="px-3 py-1 text-sm bg-gray-500 text-white rounded-full hover:bg-blue-600 transition"
+                            className="px-3 py-1 text-sm bg-blue-500 text-white rounded-full hover:bg-blue-600 transition"
                           >
                             {conv.operator.username}
                           </button>
@@ -375,30 +414,47 @@ export default function Conversations() {
             </table>
           </div>
 
-          {/* Pagination */}
+          {/* ✅ Updated Pagination with proper styling */}
           {totalPages > 1 && (
             <div className="flex justify-between items-center p-4 border-t">
               <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={goToPreviousPage}
                 disabled={currentPage === 1}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                 Previous
               </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
+
+              <div className="flex items-center gap-2">
+                {getPageNumbers().map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => goToPage(page)}
+                    className={`px-3 py-1 rounded-lg text-sm transition ${
+                      currentPage === page
+                        ? "bg-blue-500 text-white"
+                        : "bg-gray-100 hover:bg-gray-200 text-gray-700"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
               <button
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
+                onClick={goToNextPage}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                 Next
               </button>
             </div>
           )}
+        </div>
+
+        {/* Total count and page info */}
+        <div className="mt-4 text-center text-sm text-gray-400">
+          Showing {conversations.length} of {total} conversations
         </div>
       </div>
 
@@ -694,7 +750,7 @@ export default function Conversations() {
                     className="w-14 h-14 rounded-xl object-cover border-2 border-white/30"
                     loading="lazy"
                     onError={(e) => {
-                      e.currentTarget.onerror = null; // prevent infinite loop
+                      e.currentTarget.onerror = null;
                       e.currentTarget.src = DefaultAvatar;
                     }}
                   />
@@ -755,7 +811,7 @@ export default function Conversations() {
                     className="w-14 h-14 rounded-xl object-cover border-2 border-white/30"
                     loading="lazy"
                     onError={(e) => {
-                      e.currentTarget.onerror = null; // prevent infinite loop
+                      e.currentTarget.onerror = null;
                       e.currentTarget.src = DefaultAvatar;
                     }}
                   />
@@ -870,13 +926,11 @@ export default function Conversations() {
                               >
                                 {formatDate(msg.created_at)}
                               </p>
-                              {/* ✅ Show operator name for fictional messages */}
                               {msg.sender_type === "fictional" &&
                                 msg.operator_accounts && (
                                   <p className="text-xs mt-0.5 flex items-center gap-1 text-gray-500">
                                     <span>👤</span>
                                     <span>
-                                      {/* {msg.operator_accounts.full_name} */}
                                       {msg.operator_accounts.username}
                                     </span>
                                   </p>
