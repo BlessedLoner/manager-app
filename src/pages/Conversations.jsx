@@ -235,13 +235,13 @@ export default function Conversations() {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg"
+              className="px-3 py-2 border text-black border-gray-300 rounded-lg"
             />
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg"
+              className="px-3 py-2 border text-black border-gray-300 rounded-lg"
             />
 
             <select
@@ -250,7 +250,7 @@ export default function Conversations() {
                 setOperatorTypeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="all">All Operators</option>
               <option value="regular">Regular Operators</option>
@@ -358,9 +358,6 @@ export default function Conversations() {
                         <div>
                           <p className="font-medium text-gray-900">
                             {conv.user_profiles?.display_name || "Unknown User"}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            {conv.user_profiles?.email || "No email"}
                           </p>
                         </div>
                       </td>
