@@ -82,7 +82,7 @@ export default function DateRangeFilter({ value, onChange, options }) {
                 }}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                   value === option.value && !showCustom
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-blue-300 text-blue-700"
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
@@ -94,7 +94,7 @@ export default function DateRangeFilter({ value, onChange, options }) {
 
             <button
               onClick={() => setShowCustom(!showCustom)}
-              className="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+              className="w-full text-left px-3 py-2 rounded-lg text-sm text-black hover:bg-gray-50 transition-colors"
             >
               Custom Range
             </button>
@@ -103,7 +103,7 @@ export default function DateRangeFilter({ value, onChange, options }) {
               <div className="mt-2 p-2 border-t">
                 <div className="space-y-2">
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">
+                    <label className="block text-xs text-black mb-1">
                       Start Date
                     </label>
                     <input
@@ -114,7 +114,7 @@ export default function DateRangeFilter({ value, onChange, options }) {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-1">
+                    <label className="block text-xs text-black mb-1">
                       End Date
                     </label>
                     <input
@@ -127,7 +127,7 @@ export default function DateRangeFilter({ value, onChange, options }) {
                   <button
                     onClick={handleCustomApply}
                     disabled={!customStart || !customEnd}
-                    className="w-full py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50"
+                    className="w-full py-1.5 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
                   >
                     Apply Range
                   </button>
