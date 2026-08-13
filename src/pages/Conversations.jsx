@@ -913,6 +913,118 @@ export default function Conversations() {
                 </div>
               </div>
 
+              {/* ✅ CREDITS SECTION - NEW */}
+              <div className="mb-8">
+                <div className="mb-4 flex items-center gap-2">
+                  <span className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                    💰
+                  </span>
+                  <span className="font-semibold text-gray-800 text-lg">
+                    Credits & Transactions
+                  </span>
+                </div>
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+                  {/* Credit Balance - Big Card */}
+                  <div className="flex items-center justify-between mb-4 pb-4 border-b border-green-200">
+                    <div>
+                      <p className="text-sm text-gray-500">Current Balance</p>
+                      <p className="text-3xl font-bold text-green-600">
+                        {selectedConversation.user_credits?.balance || 0}
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        Credits available for messaging
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-500">Last Updated</p>
+                      <p className="text-sm font-medium text-gray-700">
+                        {selectedConversation.user_credits?.updated_at
+                          ? formatDate(
+                              selectedConversation.user_credits.updated_at,
+                            )
+                          : "N/A"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Quick Stats */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="bg-white/70 rounded-lg p-3 text-center">
+                      <p className="text-2xl font-bold text-blue-600">
+                        {selectedConversation.user_credits?.total_purchased ||
+                          0}
+                      </p>
+                      <p className="text-xs text-gray-500">Total Purchased</p>
+                    </div>
+                    <div className="bg-white/70 rounded-lg p-3 text-center">
+                      <p className="text-2xl font-bold text-purple-600">
+                        {selectedConversation.user_credits?.total_used || 0}
+                      </p>
+                      <p className="text-xs text-gray-500">Total Used</p>
+                    </div>
+                    <div className="bg-white/70 rounded-lg p-3 text-center">
+                      <p className="text-2xl font-bold text-orange-600">
+                        {selectedConversation.user_credits?.total_purchased -
+                          selectedConversation.user_credits?.total_used || 0}
+                      </p>
+                      <p className="text-xs text-gray-500">Available</p>
+                    </div>
+                  </div>
+
+                  {/* Recent Transactions (if you have a transactions table) */}
+                  {selectedConversation.transactions?.length > 0 && (
+                    <div className="mt-4 pt-4 border-t border-green-200">
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-sm font-semibold text-gray-700">
+                          Recent Transactions
+                        </p>
+                        <span className="text-xs text-gray-400">
+                          ({selectedConversation.transactions.length} total)
+                        </span>
+                      </div>
+                      <div className="space-y-2 max-h-32 overflow-y-auto">
+                        {selectedConversation.transactions
+                          .slice(0, 5)
+                          .map((tx) => (
+                            <div
+                              key={tx.id}
+                              className="flex items-center justify-between bg-white/70 rounded-lg px-3 py-2 text-sm"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={
+                                    tx.amount > 0
+                                      ? "text-green-600"
+                                      : "text-red-600"
+                                  }
+                                >
+                                  {tx.amount > 0 ? "+" : ""}
+                                  {tx.amount}
+                                </span>
+                                <span className="text-gray-500 text-xs">
+                                  {tx.type || "Transaction"}
+                                </span>
+                              </div>
+                              <span className="text-xs text-gray-400">
+                                {formatDate(tx.created_at)}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* No transactions message */}
+                  {!selectedConversation.transactions?.length && (
+                    <div className="mt-4 pt-4 border-t border-green-200">
+                      <p className="text-sm text-gray-500 text-center">
+                        No recent transactions
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* Fictional Profile Section */}
               <div className="mb-8">
                 <div className="mb-4 flex items-center gap-2">
