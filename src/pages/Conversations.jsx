@@ -748,7 +748,7 @@ export default function Conversations() {
             <div className="p-6">
               {/* User Section */}
               <div className="mb-8">
-                <div className=" mb-4 flex items-center gap-2">
+                <div className="mb-4 flex items-center gap-2">
                   <img
                     src={
                       selectedConversation.user_profiles?.profile_img ||
@@ -762,10 +762,13 @@ export default function Conversations() {
                       e.currentTarget.src = DefaultAvatar;
                     }}
                   />
-                  User Details
+                  <span className="font-semibold text-gray-800 text-lg">
+                    User Details
+                  </span>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Basic Info */}
                     <div>
                       <p className="text-sm text-gray-500">Display Name</p>
                       <p className="font-medium">
@@ -780,18 +783,6 @@ export default function Conversations() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Country</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.country || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">City</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.city || "N/A"}
-                      </p>
-                    </div>
-                    <div>
                       <p className="text-sm text-gray-500">Age</p>
                       <p className="font-medium">
                         {selectedConversation.user_profiles?.age || "N/A"}
@@ -803,19 +794,134 @@ export default function Conversations() {
                         {selectedConversation.user_profiles?.gender || "N/A"}
                       </p>
                     </div>
+
+                    {/* Location Info */}
+                    <div>
+                      <p className="text-sm text-gray-500">Country</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.country || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">State</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.state || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">City</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.city || "N/A"}
+                      </p>
+                    </div>
+
+                    {/* Physical Attributes */}
+                    <div>
+                      <p className="text-sm text-gray-500">Height</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.height
+                          ? `${selectedConversation.user_profiles.height} cm`
+                          : "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Body Type</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.user_profiles?.body_type || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Hair Color</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.user_profiles?.hair_color ||
+                          "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Eye Color</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.user_profiles?.eye_color || "N/A"}
+                      </p>
+                    </div>
+
+                    {/* Lifestyle */}
+                    <div>
+                      <p className="text-sm text-gray-500">Tattoo</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.tattoo
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Piercing</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.piercing
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Smoker</p>
+                      <p className="font-medium">
+                        {selectedConversation.user_profiles?.smoker
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Relationship</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.user_profiles?.relationship ||
+                          "N/A"}
+                      </p>
+                    </div>
+
+                    {/* Interests */}
+                    <div className="md:col-span-2">
+                      <p className="text-sm text-gray-500">Interests</p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {selectedConversation.user_profiles?.interests?.length >
+                        0 ? (
+                          selectedConversation.user_profiles.interests
+                            .slice(0, 10)
+                            .map((interest, idx) => (
+                              <span
+                                key={idx}
+                                className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full"
+                              >
+                                {interest}
+                              </span>
+                            ))
+                        ) : (
+                          <span className="text-gray-400">
+                            No interests listed
+                          </span>
+                        )}
+                        {selectedConversation.user_profiles?.interests?.length >
+                          10 && (
+                          <span className="text-xs text-gray-400">
+                            +
+                            {selectedConversation.user_profiles.interests
+                              .length - 10}{" "}
+                            more
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Fictional Profile Section */}
               <div className="mb-8">
-                <div className=" mb-4 flex items-center gap-2">
+                <div className="mb-4 flex items-center gap-2">
                   <img
                     src={
                       selectedConversation.fictional_profiles?.image_url ||
                       DefaultAvatar
                     }
-                    alt={selectedConversation.user_profiles?.display_name}
+                    alt={selectedConversation.fictional_profiles?.display_name}
                     className="w-14 h-14 rounded-xl object-cover border-2 border-white/30"
                     loading="lazy"
                     onError={(e) => {
@@ -823,11 +929,14 @@ export default function Conversations() {
                       e.currentTarget.src = DefaultAvatar;
                     }}
                   />
-                  Fictional Profile Details
+                  <span className="font-semibold text-gray-800 text-lg">
+                    Fictional Profile Details
+                  </span>
                 </div>
 
                 <div className="bg-gray-50 rounded-xl p-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Basic Info */}
                     <div>
                       <p className="text-sm text-gray-500">Display Name</p>
                       <p className="font-medium">
@@ -836,10 +945,9 @@ export default function Conversations() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Country</p>
+                      <p className="text-sm text-gray-500">Real Name</p>
                       <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.country ||
-                          "N/A"}
+                        {selectedConversation.fictional_profiles?.name || "N/A"}
                       </p>
                     </div>
                     <div>
@@ -849,13 +957,139 @@ export default function Conversations() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Bio</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.bio?.substring(
-                          0,
-                          100,
-                        ) || "N/A"}
+                      <p className="text-sm text-gray-500">Gender</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.fictional_profiles?.gender ||
+                          "N/A"}
                       </p>
+                    </div>
+
+                    {/* Location Info */}
+                    <div>
+                      <p className="text-sm text-gray-500">Country</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.country ||
+                          "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">State</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.state ||
+                          "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">City</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.city || "N/A"}
+                      </p>
+                    </div>
+
+                    {/* Physical Attributes */}
+                    <div>
+                      <p className="text-sm text-gray-500">Height</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.height
+                          ? `${selectedConversation.fictional_profiles.height} cm`
+                          : "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Body Type</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.fictional_profiles?.body_type ||
+                          "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Hair Color</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.fictional_profiles?.hair_color ||
+                          "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Eye Color</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.fictional_profiles?.eye_color ||
+                          "N/A"}
+                      </p>
+                    </div>
+
+                    {/* Lifestyle */}
+                    <div>
+                      <p className="text-sm text-gray-500">Tattoo</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.tattoo
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Piercing</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.piercing
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Smoker</p>
+                      <p className="font-medium">
+                        {selectedConversation.fictional_profiles?.smoker
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Relationship</p>
+                      <p className="font-medium capitalize">
+                        {selectedConversation.fictional_profiles
+                          ?.relationship || "N/A"}
+                      </p>
+                    </div>
+
+                    {/* Bio */}
+                    <div className="md:col-span-2">
+                      <p className="text-sm text-gray-500">Bio</p>
+                      <p className="text-sm text-gray-700 mt-1">
+                        {selectedConversation.fictional_profiles?.bio ||
+                          "No bio available"}
+                      </p>
+                    </div>
+
+                    {/* Interests */}
+                    <div className="md:col-span-2">
+                      <p className="text-sm text-gray-500">Interests</p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {selectedConversation.fictional_profiles?.interests
+                          ?.length > 0 ? (
+                          selectedConversation.fictional_profiles.interests
+                            .slice(0, 10)
+                            .map((interest, idx) => (
+                              <span
+                                key={idx}
+                                className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full"
+                              >
+                                {interest}
+                              </span>
+                            ))
+                        ) : (
+                          <span className="text-gray-400">
+                            No interests listed
+                          </span>
+                        )}
+                        {selectedConversation.fictional_profiles?.interests
+                          ?.length > 10 && (
+                          <span className="text-xs text-gray-400">
+                            +
+                            {selectedConversation.fictional_profiles.interests
+                              .length - 10}{" "}
+                            more
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -901,16 +1135,34 @@ export default function Conversations() {
                           "Not assigned"}
                       </p>
                     </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Started by Flirt</p>
+                      <p className="font-medium">
+                        {selectedConversation.started_by_flirt
+                          ? "✅ Yes"
+                          : "❌ No"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Category</p>
+                      <p className="font-medium">
+                        {selectedConversation.category || "General"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
+              {/* Message History */}
               <div>
                 <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
                   <span className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
                     📝
                   </span>
                   Message History
+                  <span className="text-sm font-normal text-gray-400 ml-2">
+                    ({selectedConversation.messages?.length || 0} messages)
+                  </span>
                 </h3>
                 <div className="bg-gray-50 rounded-xl p-4 max-h-64 overflow-y-auto">
                   {selectedConversation.messages?.length > 0 ? (
@@ -930,7 +1182,11 @@ export default function Conversations() {
                             <p className="text-sm">{msg.content || "📷"}</p>
                             <div className="flex flex-col mt-1">
                               <p
-                                className={`text-xs ${msg.sender_type === "real_user" ? "text-blue-100" : "text-gray-500"}`}
+                                className={`text-xs ${
+                                  msg.sender_type === "real_user"
+                                    ? "text-blue-100"
+                                    : "text-gray-500"
+                                }`}
                               >
                                 {formatDate(msg.created_at)}
                               </p>
