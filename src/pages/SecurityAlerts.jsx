@@ -1,4 +1,4 @@
-// src/pages/SecurityAlerts.jsx - NEW PAGE
+// src/pages/SecurityAlerts.jsx
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Layout from "../components/Layout/Layout";
@@ -110,13 +110,21 @@ export default function SecurityAlerts() {
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setActiveTab("flagged")}
-            className={`px-4 py-2 rounded-lg ${activeTab === "flagged" ? "bg-yellow-500 text-white" : "bg-gray-200"}`}
+            className={`px-4 py-2 rounded-lg ${
+              activeTab === "flagged"
+                ? "bg-yellow-500 text-white"
+                : "bg-gray-200"
+            }`}
           >
             Flagged Messages ({flaggedMessages.length})
           </button>
           <button
             onClick={() => setActiveTab("violations")}
-            className={`px-4 py-2 rounded-lg ${activeTab === "violations" ? "bg-red-500 text-white" : "bg-gray-200"}`}
+            className={`px-4 py-2 rounded-lg ${
+              activeTab === "violations"
+                ? "bg-red-500 text-white"
+                : "bg-gray-200"
+            }`}
           >
             Violations ({operatorViolations.length})
           </button>
