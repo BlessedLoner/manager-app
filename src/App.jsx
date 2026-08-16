@@ -9,6 +9,7 @@ import Reports from "./pages/Reports";
 import BlockedProfiles from "./pages/BlockedProfiles";
 import MessageAnalytics from "./pages/MessageAnalytics";
 import QueueDashboard from "./pages/QueueDashboard"; // ✅ ADD THIS
+import SecurityAlerts from "./pages/SecurityAlerts"; // ✅ ADD THIS
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -91,6 +92,16 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        {/* ✅ ADD NEW ROUTE */}
+        <Route
+          path="/manager/security-alerts"
+          element={
+            <ProtectedRoute>
+              <SecurityAlerts />
+            </ProtectedRoute>
+          }
+        />
+        {/* Redirect any unknown routes to dashboard */}
         <Route path="/manager" element={<Navigate to="/manager/dashboard" />} />
         <Route path="*" element={<Navigate to="/manager" />} />
       </Routes>

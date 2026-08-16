@@ -42,7 +42,12 @@ const navigationItems = [
     icon: "🚫",
     roles: ["admin"],
   },
-  { name: "Settings", href: "/manager/settings", icon: "⚙️", roles: ["admin"] },
+  {
+    name: "Security Alerts",
+    href: "/manager/security-alerts",
+    icon: "🔒",
+    roles: ["admin"],
+  },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
