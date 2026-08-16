@@ -1,6 +1,6 @@
 // src/pages/SecurityAlerts.jsx - NEW PAGE
 import { useState, useEffect } from "react";
-import { supabase } from "../../lib/supabaseClient";
+import { supabase } from "../lib/supabaseClient";
 import Layout from "../components/Layout/Layout";
 
 export default function SecurityAlerts() {
