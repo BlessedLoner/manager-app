@@ -1,5 +1,6 @@
 // src/pages/Dashboard.jsx
 import { useState, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabaseClient";
 import Layout from "../components/Layout/Layout";
 import MessageChart from "../components/Charts/MessageChart";
@@ -39,7 +40,7 @@ export default function ManagerDashboard() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/analytics?country=${selectedCountry}&days=${days}`,
       );
       const data = await res.json();

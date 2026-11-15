@@ -1,7 +1,7 @@
 // src/components/Layout/Layout.jsx
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabaseClient";
+import { apiFetch, API_BASE } from "../../lib/api";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
@@ -29,13 +29,15 @@ export default function Layout({ children }) {
     const manager = JSON.parse(managerData);
 
     try {
-      const { data, error } = await supabase
-        .from("managers")
-        .select("is_active")
-        .eq("id", manager.id)
-        .single();
-
-      if (error) throw error;
+      // The API verifies the session and that the manager is still active.
+      // 401 (expired/deactivated) is handled by apiFetch (logs out).
+      const res = await apiFetch(`${API_BASE}/manager/login`, {
+        method: "POST",
+      });
+      if (res.status === 401) return;
+      // 403 = no longer an active manager; other errors: try again later
+      if (!res.ok && res.status !== 403) return;
+      const data = { is_active: res.ok };
 
       if (!data?.is_active) {
         alert("Your account has been deactivated. Please contact support.");

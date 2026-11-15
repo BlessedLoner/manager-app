@@ -1,6 +1,6 @@
 // src/pages/SecurityAlerts.jsx
 import { useState, useEffect } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { apiFetch, API_BASE } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 
 export default function SecurityAlerts() {
@@ -16,47 +16,13 @@ export default function SecurityAlerts() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch flagged messages
-      const { data: flagged } = await supabase
-        .from("flagged_messages")
-        .select(
-          `
-          *,
-          conversations!inner (
-            user_profiles!inner (
-              display_name,
-              email
-            ),
-            fictional_profiles!inner (
-              display_name
-            )
-          )
-        `,
-        )
-        .eq("reviewed", false)
-        .order("detected_at", { ascending: false })
-        .limit(50);
+      // Flagged messages + operator violations (admin only, via the API)
+      const res = await apiFetch(`${API_BASE}/manager/security-alerts`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load alerts");
 
-      setFlaggedMessages(flagged || []);
-
-      // Fetch operator violations
-      const { data: violations } = await supabase
-        .from("operator_violations")
-        .select(
-          `
-          *,
-          operator_accounts!inner (
-            username,
-            full_name,
-            email
-          )
-        `,
-        )
-        .eq("resolved", false)
-        .order("detected_at", { ascending: false })
-        .limit(50);
-
-      setOperatorViolations(violations || []);
+      setFlaggedMessages(data.flagged || []);
+      setOperatorViolations(data.violations || []);
     } catch (err) {
       console.error("Error fetching security data:", err);
     } finally {
@@ -65,17 +31,13 @@ export default function SecurityAlerts() {
   };
 
   const resolveViolation = async (id, type) => {
-    const table =
-      type === "flagged" ? "flagged_messages" : "operator_violations";
-    const { error } = await supabase
-      .from(table)
-      .update({
-        reviewed: true,
-        reviewed_at: new Date().toISOString(),
-      })
-      .eq("id", id);
+    const kind = type === "flagged" ? "flagged" : "violation";
+    const res = await apiFetch(
+      `${API_BASE}/manager/security-alerts/${kind}/${id}/review`,
+      { method: "POST" },
+    );
 
-    if (!error) {
+    if (res.ok) {
       fetchData();
     }
   };

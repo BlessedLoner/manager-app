@@ -1,8 +1,8 @@
 // src/pages/BlockedProfiles.jsx
 import { useState, useEffect } from "react";
+import { apiFetch, API_BASE } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 import CountryFilter from "../components/Filters/CountryFilter";
-import { supabase } from "../lib/supabaseClient";
 
 const COUNTRIES = [
   { code: "all", name: "All Countries" },
@@ -45,7 +45,7 @@ export default function BlockedProfiles() {
         limit,
       });
 
-      const res = await fetch(
+      const res = await apiFetch(
         `http://operator-api-production-de23.up.railway.app/manager/blocked-profiles?${params.toString()}`,
         {
           headers: {
@@ -85,12 +85,11 @@ export default function BlockedProfiles() {
 
     setUnblocking(true);
     try {
-      const { error } = await supabase
-        .from("blocked_profiles")
-        .delete()
-        .eq("id", selectedBlock.id);
-
-      if (error) throw error;
+      const res = await apiFetch(
+        `${API_BASE}/manager/blocked-users/${selectedBlock.id}`,
+        { method: "DELETE" },
+      );
+      if (!res.ok) throw new Error("Unblock failed");
 
       alert("Profile unblocked successfully!");
       setShowDetailsModal(false);

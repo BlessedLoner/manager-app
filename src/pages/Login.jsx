@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { API_BASE } from "../lib/api";
 
 export default function ManagerLogin() {
   const navigate = useNavigate();
@@ -16,18 +17,27 @@ export default function ManagerLogin() {
     setError(null);
 
     try {
-      const res = await fetch(
-        "https://operator-api-production-de23.up.railway.app/manager/login",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        },
-      );
+      // 1. Sign in with Supabase Auth directly (password never goes to our API)
+      const { data: authData, error: authError } =
+        await supabase.auth.signInWithPassword({ email, password });
 
-      const data = await res.json();
+      if (authError || !authData?.session) {
+        throw new Error("Invalid credentials");
+      }
+
+      // 2. Ask the API to confirm this user is an active manager
+      const res = await fetch(`${API_BASE}/manager/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authData.session.access_token}`,
+        },
+      });
+
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
+        await supabase.auth.signOut();
         throw new Error(data.error || "Login failed");
       }
 

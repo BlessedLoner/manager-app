@@ -1,5 +1,6 @@
 // src/pages/QueueDashboard.jsx
 import { useState, useEffect, useRef } from "react";
+import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 
 const COUNTRY_COLORS = {
@@ -49,7 +50,7 @@ export default function QueueDashboard() {
   // Fetch stats function
   const fetchStats = async () => {
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         "https://operator-api-production-de23.up.railway.app/manager/queue-stats",
         {
           headers: {

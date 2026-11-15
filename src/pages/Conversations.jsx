@@ -1,5 +1,6 @@
 // src/pages/Conversations.jsx
 import { useState, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 import CountryFilter from "../components/Filters/CountryFilter";
 import DateRangeFilter from "../components/Filters/DateRangeFilter";
@@ -70,7 +71,7 @@ export default function Conversations() {
         params.append("operator_type", operatorTypeFilter);
       }
 
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/conversations?${params.toString()}`,
       );
       const data = await res.json();
@@ -100,7 +101,7 @@ export default function Conversations() {
       if (dateRange.startDate) params.append("startDate", dateRange.startDate);
       if (dateRange.endDate) params.append("endDate", dateRange.endDate);
 
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/operator-stats?${params}`,
       );
       const data = await res.json();

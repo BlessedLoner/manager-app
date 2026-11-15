@@ -1,5 +1,6 @@
 // src/pages/Reports.jsx
 import { useState, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 import BlockedUsersModal from "../components/BlockedUsersModal";
 
@@ -29,7 +30,7 @@ export default function Reports() {
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/reports?status=${statusFilter}&page=${currentPage}&limit=${limit}`,
       );
       const data = await res.json();
@@ -50,7 +51,7 @@ export default function Reports() {
 
     setUpdating(true);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/reports/${id}/status`,
         {
           method: "PUT",

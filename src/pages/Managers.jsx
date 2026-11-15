@@ -1,5 +1,6 @@
 // src/pages/Managers.jsx
 import { useState, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 
 export default function Managers() {
@@ -48,7 +49,7 @@ export default function Managers() {
         params.append("search", searchTerm);
       }
 
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/managers?${params.toString()}`,
         {
           headers: {
@@ -86,7 +87,7 @@ export default function Managers() {
 
       const method = editingManager ? "PUT" : "POST";
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -117,7 +118,7 @@ export default function Managers() {
     }
 
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/managers/${id}/toggle-active`,
         {
           method: "POST",
@@ -144,7 +145,7 @@ export default function Managers() {
     if (!confirm("Are you sure you want to delete this manager?")) return;
 
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/managers/${id}`,
         {
           method: "DELETE",

@@ -1,5 +1,6 @@
 // src/pages/Operators.jsx
 import { useState, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 
 export default function Operators() {
@@ -54,7 +55,7 @@ export default function Operators() {
         params.append("operator_type", operatorTypeFilter);
       }
 
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/operators?${params.toString()}`,
       );
       const data = await res.json();
@@ -90,7 +91,7 @@ export default function Operators() {
 
       const method = editingOperator ? "PUT" : "POST";
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -128,7 +129,7 @@ export default function Operators() {
     }
 
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/operators/${id}/toggle-active`,
         {
           method: "POST",
@@ -154,7 +155,7 @@ export default function Operators() {
     if (!confirm("Are you sure you want to delete this operator?")) return;
 
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/operators/${id}`,
         {
           method: "DELETE",

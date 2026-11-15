@@ -1,5 +1,6 @@
 // src/pages/MessageAnalytics.jsx
 import { useState, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 import CountryFilter from "../components/Filters/CountryFilter";
 import DefaultAvatar from "../assets/default-avatar-male.svg";
@@ -97,7 +98,7 @@ export default function MessageAnalytics() {
         params.append("message_type", messageTypeFilter);
       }
 
-      const res = await fetch(
+      const res = await apiFetch(
         `https://operator-api-production-de23.up.railway.app/manager/messages?${params.toString()}`,
         {
           headers: {

@@ -1,6 +1,6 @@
 // src/components/BlockedUsersModal.jsx
 import { useState, useEffect } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { apiFetch, API_BASE } from "../lib/api";
 
 export default function BlockedUsersModal({ isOpen, onClose, onUnblock }) {
   const [blockedUsers, setBlockedUsers] = useState([]);
@@ -17,29 +17,9 @@ export default function BlockedUsersModal({ isOpen, onClose, onUnblock }) {
     setLoading(true);
     try {
       // Fetch blocked profiles with user and fictional profile details
-      const { data, error } = await supabase
-        .from("blocked_profiles")
-        .select(
-          `
-          id,
-          blocked_at,
-          user_profiles!user_profile_id (
-            id,
-            display_name,
-            email,
-            country
-          ),
-          fictional_profiles!blocked_fictional_id (
-            id,
-            display_name,
-            country,
-            image_url
-          )
-        `,
-        )
-        .order("blocked_at", { ascending: false });
-
-      if (error) throw error;
+      const res = await apiFetch(`${API_BASE}/manager/blocked-users`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load blocks");
       setBlockedUsers(data || []);
     } catch (err) {
       console.error("Error fetching blocked users:", err);
@@ -53,12 +33,10 @@ export default function BlockedUsersModal({ isOpen, onClose, onUnblock }) {
 
     setUnblockingId(blockId);
     try {
-      const { error } = await supabase
-        .from("blocked_profiles")
-        .delete()
-        .eq("id", blockId);
-
-      if (error) throw error;
+      const res = await apiFetch(`${API_BASE}/manager/blocked-users/${blockId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Unblock failed");
 
       // Refresh the list
       await fetchBlockedUsers();
