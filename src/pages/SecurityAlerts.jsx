@@ -14,6 +14,10 @@ import {
 export default function SecurityAlerts() {
   const [flaggedMessages, setFlaggedMessages] = useState([]);
   const [operatorViolations, setOperatorViolations] = useState([]);
+  // Operators reporting a fellow operator's message
+  const [operatorReports, setOperatorReports] = useState([]);
+  const [operatorReportsTotal, setOperatorReportsTotal] = useState(null);
+  const [operatorReportsError, setOperatorReportsError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("flagged");
   // Exact unreviewed/unresolved totals (the lists show the latest 50)
@@ -39,9 +43,30 @@ export default function SecurityAlerts() {
       });
     } catch (err) {
       console.error("Error fetching security data:", err);
+    }
+
+    // Loaded separately so the other tabs still work if this fails
+    try {
+      const res = await apiFetch(`${API_BASE}/manager/operator-reports`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load reports");
+      setOperatorReports(data.reports || []);
+      setOperatorReportsTotal(data.total ?? null);
+      setOperatorReportsError(null);
+    } catch (err) {
+      console.error("Error fetching operator reports:", err);
+      setOperatorReportsError(err.message);
     } finally {
       setLoading(false);
     }
+  };
+
+  const resolveOperatorReport = async (id) => {
+    const res = await apiFetch(
+      `${API_BASE}/manager/operator-reports/${id}/resolve`,
+      { method: "POST" },
+    );
+    if (res.ok) fetchData();
   };
 
   const resolveViolation = async (id, type) => {
@@ -58,6 +83,7 @@ export default function SecurityAlerts() {
 
   const flaggedCount = totals.flagged ?? flaggedMessages.length;
   const violationsCount = totals.violations ?? operatorViolations.length;
+  const operatorReportsCount = operatorReportsTotal ?? operatorReports.length;
 
   const tabs = [
     {
@@ -72,6 +98,12 @@ export default function SecurityAlerts() {
       count: violationsCount,
       icon: "shield",
     },
+    {
+      key: "operatorReports",
+      label: "Operator Reports",
+      count: operatorReportsCount,
+      icon: "flag",
+    },
   ];
 
   return (
@@ -80,7 +112,7 @@ export default function SecurityAlerts() {
         <PageHeader
           eyebrow="Safety"
           title="Security Alerts"
-          subtitle="Monitor flagged messages and operator violations."
+          subtitle="Monitor flagged messages, operator violations and reports between operators."
           actions={
             <button
               onClick={fetchData}
@@ -93,7 +125,7 @@ export default function SecurityAlerts() {
         />
 
         {/* Stats */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             label="Flagged messages (unreviewed)"
             value={Number(flaggedCount).toLocaleString()}
@@ -115,6 +147,18 @@ export default function SecurityAlerts() {
             hint={
               violationsCount > operatorViolations.length
                 ? `Showing the latest ${operatorViolations.length}`
+                : undefined
+            }
+          />
+          <StatCard
+            label="Operator reports (open)"
+            value={Number(operatorReportsCount).toLocaleString()}
+            icon="flag"
+            tone="plum"
+            loading={loading}
+            hint={
+              operatorReportsCount > operatorReports.length
+                ? `Showing the latest ${operatorReports.length}`
                 : undefined
             }
           />
@@ -213,6 +257,75 @@ export default function SecurityAlerts() {
                         >
                           <Icon name="check" className="h-3.5 w-3.5" />
                           Mark as Reviewed
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : activeTab === "operatorReports" ? (
+              operatorReportsError ? (
+                <EmptyState
+                  icon="alert"
+                  title="Couldn't load operator reports"
+                  description={operatorReportsError}
+                />
+              ) : operatorReports.length === 0 ? (
+                <EmptyState
+                  icon="check"
+                  title="No operator reports"
+                  description="When an operator reports another operator's message, it appears here."
+                />
+              ) : (
+                <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                  {operatorReports.map((report) => (
+                    <div
+                      key={report.id}
+                      className="min-w-0 rounded-2xl border border-plum-100 bg-white p-4 shadow-sm"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar
+                            name={report.reported?.username}
+                            size="h-9 w-9"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-xs text-gray-500">
+                              Reported operator
+                            </p>
+                            <p className="truncate font-semibold text-gray-900">
+                              {report.reported?.username || "Unknown"}
+                              {report.reported?.full_name
+                                ? ` (${report.reported.full_name})`
+                                : ""}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="badge badge-plum">
+                          by {report.reporter?.username || "operator"}
+                        </span>
+                      </div>
+                      <div className="mt-3 space-y-1.5 rounded-xl bg-gray-50 p-3 text-sm break-words">
+                        <p className="text-gray-800">
+                          <span className="font-semibold">Message:</span>{" "}
+                          {report.message_content || "(message deleted)"}
+                        </p>
+                        <p className="text-gray-600">
+                          <span className="font-semibold">Reason:</span>{" "}
+                          {report.reason}
+                        </p>
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                          <Icon name="clock" className="h-3.5 w-3.5" />
+                          {new Date(report.created_at).toLocaleString()}
+                        </span>
+                        <button
+                          onClick={() => resolveOperatorReport(report.id)}
+                          className="btn btn-sm btn-secondary"
+                        >
+                          <Icon name="check" className="h-3.5 w-3.5" />
+                          Resolve
                         </button>
                       </div>
                     </div>
