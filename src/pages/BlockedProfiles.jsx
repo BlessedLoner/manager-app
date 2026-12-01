@@ -3,6 +3,17 @@ import { useState, useEffect } from "react";
 import { apiFetch, API_BASE } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 import CountryFilter from "../components/Filters/CountryFilter";
+import {
+  Avatar,
+  ErrorBanner,
+  Field,
+  Icon,
+  Modal,
+  PageHeader,
+  Pagination,
+  StatCard,
+  TableStateRow,
+} from "../components/ui";
 
 const COUNTRIES = [
   { code: "all", name: "All Countries" },
@@ -16,6 +27,7 @@ const COUNTRIES = [
 export default function BlockedProfiles() {
   const [blocks, setBlocks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedCountry, setSelectedCountry] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -38,6 +50,7 @@ export default function BlockedProfiles() {
 
   const fetchBlocks = async () => {
     setLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams({
         country: selectedCountry,
@@ -45,8 +58,10 @@ export default function BlockedProfiles() {
         limit,
       });
 
+      // Was a hard-coded http:// URL: the browser blocks that from the
+      // https site (mixed content), so the list always came back empty.
       const res = await apiFetch(
-        `http://operator-api-production-de23.up.railway.app/manager/blocked-profiles?${params.toString()}`,
+        `${API_BASE}/manager/blocked-profiles?${params.toString()}`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -60,9 +75,12 @@ export default function BlockedProfiles() {
         setBlocks(data.blocks || []);
         setTotalPages(data.totalPages || 1);
         setTotal(data.total || 0);
+      } else {
+        setError(data.error || "Failed to load blocked profiles");
       }
     } catch (err) {
       console.error("Error fetching blocked profiles:", err);
+      setError(err.message || "Failed to load blocked profiles");
     } finally {
       setLoading(false);
     }
@@ -109,105 +127,138 @@ export default function BlockedProfiles() {
 
   return (
     <Layout>
-      <div className="p-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Blocked Profiles</h1>
-          <p className="text-gray-500 mt-1">
-            Users who blocked fictional profiles
-          </p>
+      <div className="page space-y-6">
+        <PageHeader
+          eyebrow="Safety"
+          title="Blocked Profiles"
+          subtitle="Members who blocked a profile, newest first."
+          actions={
+            <button
+              onClick={fetchBlocks}
+              disabled={loading}
+              className="btn border border-white/20 bg-white/10 text-white hover:bg-white/20"
+            >
+              <Icon
+                name="refresh"
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </button>
+          }
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            label={
+              selectedCountry === "all"
+                ? "Total blocks"
+                : `Blocks · ${selectedCountry}`
+            }
+            value={Number(total).toLocaleString()}
+            icon="ban"
+            tone="red"
+            loading={loading}
+          />
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <div className="flex gap-4 items-center">
-            <CountryFilter
-              countries={COUNTRIES}
-              value={selectedCountry}
-              onChange={setSelectedCountry}
-            />
-            <button
-              onClick={fetchBlocks}
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-            >
-              Refresh
-            </button>
-          </div>
-        </div>
-
-        {/* Stats */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <p className="text-gray-600">
-            Total Blocks: <span className="font-semibold">{total}</span>
+        <div className="filter-bar">
+          <CountryFilter
+            countries={COUNTRIES}
+            value={selectedCountry}
+            onChange={(code) => {
+              setSelectedCountry(code);
+              setCurrentPage(1);
+            }}
+          />
+          <p className="text-xs text-gray-500">
+            Filters by the blocked profile&apos;s country.
           </p>
         </div>
 
+        <ErrorBanner>{error}</ErrorBanner>
+
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+        <div className="card overflow-hidden">
+          <div className="card-header">
+            <h2 className="card-title">Blocks</h2>
+            <span className="badge badge-plum">
+              {Number(total).toLocaleString()} total
+            </span>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    User
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Blocked Profile
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Country
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Blocked At
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Actions
-                  </th>
+                  <th>User</th>
+                  <th>Blocked Profile</th>
+                  <th>Country</th>
+                  <th>Blocked At</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan="5" className="text-center p-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    </td>
-                  </tr>
-                ) : blocks.length === 0 ? (
-                  <tr>
-                    <td colSpan="5" className="text-center p-8 text-gray-500">
-                      No blocked profiles found
-                    </td>
-                  </tr>
+                {loading || blocks.length === 0 ? (
+                  <TableStateRow
+                    colSpan={5}
+                    loading={loading}
+                    empty={!loading && blocks.length === 0}
+                    icon="ban"
+                    title={error ? "Could not load blocks" : "No blocked profiles found"}
+                    description={
+                      error
+                        ? "Check the message above and try Refresh."
+                        : "Blocks will appear here when members block a profile."
+                    }
+                  />
                 ) : (
                   blocks.map((block) => (
-                    <tr key={block.id} className="border-b hover:bg-gray-50">
-                      <td className="p-4">
-                        <p className="font-medium text-gray-900">
-                          {block.user_profiles?.display_name || "Unknown User"}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {block.user_profiles?.email || "No email"}
-                        </p>
+                    <tr key={block.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={block.user_profiles?.display_name}
+                            size="h-8 w-8"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-medium whitespace-nowrap text-gray-900">
+                              {block.user_profiles?.display_name ||
+                                "Unknown User"}
+                            </p>
+                            <p className="max-w-[220px] truncate text-xs text-gray-500">
+                              {block.user_profiles?.email || "No email"}
+                            </p>
+                          </div>
+                        </div>
                       </td>
-                      <td className="p-4">
-                        <p className="font-medium text-gray-900">
-                          {block.fictional_profiles?.display_name ||
-                            "Unknown Profile"}
-                        </p>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={block.fictional_profiles?.display_name}
+                            src={block.fictional_profiles?.image_url}
+                            size="h-8 w-8"
+                          />
+                          <p className="font-medium whitespace-nowrap text-gray-900">
+                            {block.fictional_profiles?.display_name ||
+                              "Unknown Profile"}
+                          </p>
+                        </div>
                       </td>
-                      <td className="p-4">
-                        <span className="px-2 py-1 bg-gray-100 rounded-full text-xs">
+                      <td>
+                        <span className="badge badge-gray">
                           {block.fictional_profiles?.country || "N/A"}
                         </span>
                       </td>
-                      <td className="p-4 text-sm text-gray-500">
+                      <td className="text-xs whitespace-nowrap text-gray-500">
                         {formatDate(block.blocked_at)}
                       </td>
-                      <td className="p-4">
+                      <td className="text-right">
                         <button
-                          className="px-3 py-1 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+                          className="btn btn-sm btn-secondary"
                           onClick={() => handleViewDetails(block)}
                         >
-                          View Details
+                          <Icon name="eye" className="h-3.5 w-3.5" />
+                          Details
                         </button>
                       </td>
                     </tr>
@@ -219,89 +270,63 @@ export default function BlockedProfiles() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center p-4 border-t">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              total={total}
+              pageSize={limit}
+              itemLabel="blocks"
+              onPageChange={setCurrentPage}
+            />
           )}
         </div>
       </div>
 
       {/* Block Details Modal */}
       {showDetailsModal && selectedBlock && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-gray-900">Block Details</h2>
+        <Modal
+          size="sm"
+          title="Block Details"
+          subtitle={formatDate(selectedBlock.blocked_at)}
+          onClose={() => setShowDetailsModal(false)}
+          footer={
+            <>
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
+                className="btn btn-secondary"
               >
-                ×
+                Close
               </button>
-            </div>
-            <div className="p-6 space-y-4">
-              {/* User Info */}
-              <div>
-                <p className="text-sm text-gray-500">User</p>
-                <p className="font-medium">
-                  {selectedBlock.user_profiles?.display_name || "Unknown User"}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {selectedBlock.user_profiles?.email || "No email"}
-                </p>
-              </div>
-
-              {/* Blocked Profile Info */}
-              <div>
-                <p className="text-sm text-gray-500">Blocked Profile</p>
-                <p className="font-medium">
-                  {selectedBlock.fictional_profiles?.display_name ||
-                    "Unknown Profile"}
-                </p>
-                <p className="text-sm text-gray-500">
-                  Country: {selectedBlock.fictional_profiles?.country || "N/A"}
-                </p>
-              </div>
-
-              {/* Block Date */}
-              <div>
-                <p className="text-sm text-gray-500">Blocked At</p>
-                <p className="text-sm">
-                  {formatDate(selectedBlock.blocked_at)}
-                </p>
-              </div>
-
-              {/* Unblock Button */}
-              <div className="pt-4">
-                <button
-                  onClick={handleUnblock}
-                  disabled={unblocking}
-                  className="w-full px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition disabled:opacity-50"
-                >
-                  {unblocking ? "Unblocking..." : "Unblock Profile"}
-                </button>
-              </div>
-            </div>
+              <button
+                onClick={handleUnblock}
+                disabled={unblocking}
+                className="btn btn-success"
+              >
+                <Icon name="unlock" className="h-4 w-4" />
+                {unblocking ? "Unblocking..." : "Unblock Profile"}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <Field label="User">
+              {selectedBlock.user_profiles?.display_name || "Unknown User"}
+              <span className="block text-xs font-normal text-gray-500">
+                {selectedBlock.user_profiles?.email || "No email"}
+              </span>
+            </Field>
+            <Field label="Blocked Profile">
+              {selectedBlock.fictional_profiles?.display_name ||
+                "Unknown Profile"}
+              <span className="block text-xs font-normal text-gray-500">
+                Country: {selectedBlock.fictional_profiles?.country || "N/A"}
+              </span>
+            </Field>
+            <Field label="Blocked At">
+              {formatDate(selectedBlock.blocked_at)}
+            </Field>
           </div>
-        </div>
+        </Modal>
       )}
     </Layout>
   );

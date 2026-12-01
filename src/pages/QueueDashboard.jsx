@@ -2,14 +2,22 @@
 import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
+import {
+  EmptyState,
+  ErrorBanner,
+  Icon,
+  LoadingBlock,
+  PageHeader,
+  StatCard,
+} from "../components/ui";
 
 const COUNTRY_COLORS = {
-  US: "from-blue-500 to-blue-600",
-  GB: "from-red-500 to-red-600",
-  CA: "from-red-500 to-red-600",
-  AU: "from-yellow-500 to-yellow-600",
-  ZA: "from-green-500 to-green-600",
-  Unknown: "from-gray-500 to-gray-600",
+  US: "bg-plum-500",
+  GB: "bg-plum-700",
+  CA: "bg-gold-400",
+  AU: "bg-plum-400",
+  ZA: "bg-gold-600",
+  Unknown: "bg-gray-400",
 };
 
 const COUNTRY_FLAGS = {
@@ -110,14 +118,13 @@ export default function QueueDashboard() {
   if (!isAdmin && !loading) {
     return (
       <Layout>
-        <div className="p-6">
-          <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center">
-            <h2 className="text-2xl font-bold text-red-700 mb-2">
-              Access Denied
-            </h2>
-            <p className="text-red-600">
-              You need administrator privileges to access the Queue Dashboard.
-            </p>
+        <div className="page">
+          <div className="card">
+            <EmptyState
+              icon="lock"
+              title="Access Denied"
+              description="You need administrator privileges to access the Queue Dashboard."
+            />
           </div>
         </div>
       </Layout>
@@ -127,8 +134,8 @@ export default function QueueDashboard() {
   if (loading) {
     return (
       <Layout>
-        <div className="p-6 flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <div className="page flex min-h-[60vh] items-center justify-center">
+          <LoadingBlock label="Loading queue stats..." />
         </div>
       </Layout>
     );
@@ -139,284 +146,206 @@ export default function QueueDashboard() {
 
   return (
     <Layout>
-      <div className="p-6">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">
-              Queue Dashboard
-            </h1>
-            <p className="text-gray-500 mt-1">
-              Real-time message queue monitoring
-            </p>
-          </div>
-          <div className="text-sm text-gray-400">
-            {lastUpdated && (
-              <span>
-                Last updated: {lastUpdated.toLocaleTimeString()}
-                <span className="ml-2 text-green-500">● Live</span>
+      <div className="page space-y-6">
+        <PageHeader
+          eyebrow="Overview"
+          title="Queue Dashboard"
+          subtitle="Real-time message queue monitoring. Refreshes every 30 seconds."
+          actions={
+            lastUpdated && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-white/80">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                </span>
+                Live · updated {lastUpdated.toLocaleTimeString()}
               </span>
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
 
         {/* Alert Banner */}
         {showAlert && (
-          <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">⚠️</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+                <Icon name="alert" className="h-5 w-5" />
+              </div>
               <div>
-                <p className="font-semibold text-amber-800">
+                <p className="font-semibold text-amber-900">
                   High Queue Volume: {pending} pending conversations
                 </p>
-                <p className="text-sm text-amber-700">
+                <p className="text-sm text-amber-800">
                   There are {pending} conversations waiting for operators.
                   Consider activating more operators.
                 </p>
               </div>
             </div>
-            <span className="text-sm text-amber-600 font-medium">
-              Threshold: &gt; {threshold}
-            </span>
+            <span className="badge badge-amber">Threshold: &gt; {threshold}</span>
           </div>
         )}
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 text-red-700">
-            <p className="font-medium">Error loading stats:</p>
-            <p className="text-sm">{error}</p>
-          </div>
+          <ErrorBanner>
+            <span className="font-semibold">Error loading stats:</span> {error}
+          </ErrorBanner>
         )}
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {/* Pending Conversations */}
-          <div
-            className={`bg-white rounded-xl shadow-sm p-6 border-l-4 ${pending > threshold ? "border-amber-500" : "border-blue-500"}`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-500">Pending Conversations</p>
-                <p
-                  className={`text-3xl font-bold ${pending > threshold ? "text-amber-600" : "text-blue-600"}`}
-                >
-                  {pending}
-                </p>
-              </div>
-              <div
-                className={`p-3 rounded-full ${pending > threshold ? "bg-amber-100" : "bg-blue-100"}`}
-              >
-                <svg
-                  className="w-6 h-6 text-blue-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                  />
-                </svg>
-              </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            label="Pending conversations"
+            value={pending.toLocaleString()}
+            icon="inbox"
+            tone={pending > threshold ? "amber" : "plum"}
+            hint={pending > threshold ? "Above threshold" : `Threshold ${threshold}`}
+          />
+          <StatCard
+            label="Assigned conversations"
+            value={(stats.assignedMessages || 0).toLocaleString()}
+            icon="send"
+            tone="gold"
+          />
+          <StatCard
+            label="Active operators"
+            value={(stats.activeOperators || 0).toLocaleString()}
+            icon="users"
+            tone="green"
+            hint={`of ${stats.totalOperators || 0} total`}
+          />
+          <StatCard
+            label="Efficiency ratio"
+            value={`${
+              stats.totalOperators > 0
+                ? Math.round(
+                    ((stats.activeOperators || 0) / stats.totalOperators) * 100,
+                  )
+                : 0
+            }%`}
+            icon="percent"
+            tone="blue"
+            hint="Active vs total operators"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+          {/* Country Breakdown */}
+          <div className="card xl:col-span-2">
+            <div className="card-header">
+              <h3 className="card-title">Pending by country</h3>
+              <Icon name="globe" className="h-4 w-4 text-plum-400" />
             </div>
-            {pending > threshold && (
-              <p className="text-xs text-amber-600 mt-1">⚠️ Above threshold</p>
+            <div className="card-pad">
+              {stats.countries && stats.countries.length > 0 ? (
+                <ul className="space-y-3">
+                  {[...stats.countries]
+                    .sort((a, b) => b.count - a.count)
+                    .map((country) => {
+                      const color =
+                        COUNTRY_COLORS[country.code] || COUNTRY_COLORS.Unknown;
+                      const flag =
+                        COUNTRY_FLAGS[country.code] || COUNTRY_FLAGS.Unknown;
+                      const max = Math.max(
+                        ...stats.countries.map((c) => c.count),
+                        1,
+                      );
+                      return (
+                        <li key={country.code}>
+                          <div className="mb-1 flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 font-medium text-gray-700">
+                              <span>{flag}</span>
+                              {country.code}
+                            </span>
+                            <span className="font-semibold text-gray-900 tabular-nums">
+                              {country.count.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="h-2 overflow-hidden rounded-full bg-plum-50">
+                            <div
+                              className={`h-full rounded-full ${color}`}
+                              style={{
+                                width: `${Math.max(4, (country.count / max) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                        </li>
+                      );
+                    })}
+                </ul>
+              ) : (
+                <EmptyState
+                  icon="check"
+                  title="No pending messages"
+                  description="The queue is clear."
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          <div className="card overflow-hidden xl:col-span-3">
+            <div className="card-header">
+              <h3 className="card-title">Recent queue activity</h3>
+              <Icon name="activity" className="h-4 w-4 text-plum-400" />
+            </div>
+            {stats.recentActivity && stats.recentActivity.length > 0 ? (
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Country</th>
+                      <th>Status</th>
+                      <th>Time</th>
+                      <th>Assigned To</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.recentActivity.map((item) => (
+                      <tr key={item.id}>
+                        <td className="font-medium text-gray-900">
+                          {item.user_name}
+                        </td>
+                        <td>
+                          {COUNTRY_FLAGS[item.country] || "🌍"} {item.country}
+                        </td>
+                        <td>
+                          <span
+                            className={`badge capitalize ${
+                              item.status === "assigned"
+                                ? "badge-plum"
+                                : "badge-amber"
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </td>
+                        <td className="text-xs whitespace-nowrap text-gray-500">
+                          {new Date(item.created_at).toLocaleTimeString()}
+                        </td>
+                        <td>
+                          {item.assigned_operator_id ? (
+                            <span className="badge badge-green">
+                              <Icon name="check" className="h-3 w-3" />
+                              Assigned
+                            </span>
+                          ) : (
+                            <span className="badge badge-gray">
+                              <Icon name="clock" className="h-3 w-3" />
+                              Waiting
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState icon="activity" title="No recent activity" />
             )}
           </div>
-
-          {/* Assigned Messages */}
-          <div className="bg-white rounded-xl shadow-sm p-6 border-l-4 border-purple-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-500">Assigned Conversations</p>
-                <p className="text-3xl font-bold text-purple-600">
-                  {stats.assignedMessages || 0}
-                </p>
-              </div>
-              <div className="p-3 rounded-full bg-purple-100">
-                <svg
-                  className="w-6 h-6 text-purple-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          {/* Active Operators */}
-          <div className="bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-500">Active Operators</p>
-                <p className="text-3xl font-bold text-green-600">
-                  {stats.activeOperators || 0}
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  of {stats.totalOperators || 0} total
-                </p>
-              </div>
-              <div className="p-3 rounded-full bg-green-100">
-                <svg
-                  className="w-6 h-6 text-green-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          {/* Efficiency Ratio */}
-          <div className="bg-white rounded-xl shadow-sm p-6 border-l-4 border-indigo-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-500">Efficiency Ratio</p>
-                <p className="text-3xl font-bold text-indigo-600">
-                  {stats.totalOperators > 0
-                    ? Math.round(
-                        ((stats.activeOperators || 0) / stats.totalOperators) *
-                          100,
-                      )
-                    : 0}
-                  %
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  Active vs Total Operators
-                </p>
-              </div>
-              <div className="p-3 rounded-full bg-indigo-100">
-                <svg
-                  className="w-6 h-6 text-indigo-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Country Breakdown */}
-        <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            🌍 Pending Messages by Country
-          </h3>
-          {stats.countries && stats.countries.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              {stats.countries.map((country) => {
-                const color =
-                  COUNTRY_COLORS[country.code] || COUNTRY_COLORS.Unknown;
-                const flag =
-                  COUNTRY_FLAGS[country.code] || COUNTRY_FLAGS.Unknown;
-                return (
-                  <div
-                    key={country.code}
-                    className={`bg-gradient-to-br ${color} rounded-xl p-4 text-white shadow-md`}
-                  >
-                    <div className="text-2xl">{flag}</div>
-                    <div className="text-sm font-medium mt-1">
-                      {country.code}
-                    </div>
-                    <div className="text-2xl font-bold">{country.count}</div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-center py-4">
-              No pending messages
-            </p>
-          )}
-        </div>
-
-        {/* Recent Activity */}
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            📋 Recent Queue Activity
-          </h3>
-          {stats.recentActivity && stats.recentActivity.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b">
-                  <tr>
-                    <th className="text-left p-3 text-sm font-medium text-gray-500">
-                      User
-                    </th>
-                    <th className="text-left p-3 text-sm font-medium text-gray-500">
-                      Country
-                    </th>
-                    <th className="text-left p-3 text-sm font-medium text-gray-500">
-                      Status
-                    </th>
-                    <th className="text-left p-3 text-sm font-medium text-gray-500">
-                      Time
-                    </th>
-                    <th className="text-left p-3 text-sm font-medium text-gray-500">
-                      Assigned To
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats.recentActivity.map((item) => (
-                    <tr key={item.id} className="border-b hover:bg-gray-50">
-                      <td className="p-3 text-sm font-medium text-gray-900">
-                        {item.user_name}
-                      </td>
-                      <td className="p-3 text-sm text-gray-600">
-                        {COUNTRY_FLAGS[item.country] || "🌍"} {item.country}
-                      </td>
-                      <td className="p-3">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            item.status === "assigned"
-                              ? "bg-blue-100 text-blue-700"
-                              : "bg-amber-100 text-amber-700"
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      </td>
-                      <td className="p-3 text-sm text-gray-500">
-                        {new Date(item.created_at).toLocaleTimeString()}
-                      </td>
-                      <td className="p-3 text-sm text-gray-500">
-                        {item.assigned_operator_id
-                          ? "✅ Assigned"
-                          : "⏳ Waiting"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-gray-500 text-center py-4">No recent activity</p>
-          )}
         </div>
       </div>
     </Layout>

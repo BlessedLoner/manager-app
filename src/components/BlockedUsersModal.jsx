@@ -1,6 +1,7 @@
 // src/components/BlockedUsersModal.jsx
 import { useState, useEffect } from "react";
 import { apiFetch, API_BASE } from "../lib/api";
+import { Avatar, EmptyState, Icon, LoadingBlock } from "./ui";
 
 export default function BlockedUsersModal({ isOpen, onClose, onUnblock }) {
   const [blockedUsers, setBlockedUsers] = useState([]);
@@ -58,136 +59,112 @@ export default function BlockedUsersModal({ isOpen, onClose, onUnblock }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[80vh] flex flex-col">
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-panel max-w-4xl" role="dialog" aria-modal="true">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
+        <div className="modal-header">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Blocked Users</h2>
-            <p className="text-gray-500 text-sm mt-1">
-              Users who have blocked fictional profiles
+            <h2 className="text-lg font-semibold text-gray-900">
+              Blocked Users
+            </h2>
+            <p className="mt-0.5 text-sm text-gray-500">
+              Members who have blocked a profile
+              {!loading && blockedUsers.length > 0 && (
+                <span className="badge badge-plum ml-2">
+                  {blockedUsers.length.toLocaleString()}
+                </span>
+              )}
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+            className="btn-icon -mr-2"
+            aria-label="Close"
           >
-            ×
+            <Icon name="x" className="h-5 w-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="modal-body">
           {loading ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
+            <LoadingBlock />
           ) : blockedUsers.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <svg
-                className="w-16 h-16 mx-auto mb-4 text-gray-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.5"
-                  d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
-                />
-              </svg>
-              <p>No blocked users found</p>
-              <p className="text-sm mt-1">
-                Users will appear here when they block fictional profiles
-              </p>
-            </div>
+            <EmptyState
+              icon="ban"
+              title="No blocked users found"
+              description="Members will appear here when they block a profile."
+            />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {blockedUsers.map((block) => (
                 <div
                   key={block.id}
-                  className="border rounded-xl p-4 hover:bg-gray-50 transition"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-plum-100 p-4 transition hover:bg-plum-50/40"
                 >
-                  <div className="flex items-start justify-between">
-                    {/* User Info */}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-                          <svg
-                            className="w-5 h-5 text-red-500"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="2"
-                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-900">
-                            {block.user_profiles?.display_name ||
-                              "Unknown User"}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            {block.user_profiles?.email || "No email"}
-                          </p>
-                        </div>
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <Avatar
+                      name={block.user_profiles?.display_name}
+                      size="h-10 w-10"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-gray-900">
+                        {block.user_profiles?.display_name || "Unknown User"}
+                      </p>
+                      <p className="truncate text-xs text-gray-500">
+                        {block.user_profiles?.email || "No email"}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
+                        <span className="text-xs font-medium text-gray-500">
+                          Blocked:
+                        </span>
+                        <Avatar
+                          name={block.fictional_profiles?.display_name}
+                          src={block.fictional_profiles?.image_url}
+                          size="h-6 w-6"
+                        />
+                        <span className="font-medium text-gray-800">
+                          {block.fictional_profiles?.display_name || "Unknown"}
+                        </span>
+                        <span className="badge badge-gray">
+                          {block.fictional_profiles?.country || "N/A"}
+                        </span>
                       </div>
-
-                      <div className="ml-13 pl-1">
-                        <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-                          <span className="font-medium">
-                            Blocked fictional profile:
-                          </span>
-                          <div className="flex items-center gap-2">
-                            {block.fictional_profiles?.image_url && (
-                              <img
-                                src={block.fictional_profiles.image_url}
-                                alt=""
-                                className="w-6 h-6 rounded-full object-cover"
-                              />
-                            )}
-                            <span className="font-medium text-gray-800">
-                              {block.fictional_profiles?.display_name ||
-                                "Unknown"}
-                            </span>
-                            <span className="text-gray-400 text-xs">
-                              ({block.fictional_profiles?.country || "N/A"})
-                            </span>
-                          </div>
-                        </div>
-                        <p className="text-xs text-gray-400">
-                          Blocked on {formatDate(block.blocked_at)}
-                        </p>
-                      </div>
+                      <p className="mt-1 text-xs text-gray-400">
+                        Blocked on {formatDate(block.blocked_at)}
+                      </p>
                     </div>
-
-                    {/* Unblock Button */}
-                    <button
-                      onClick={() =>
-                        handleUnblock(
-                          block.id,
-                          block.fictional_profiles?.display_name,
-                        )
-                      }
-                      disabled={unblockingId === block.id}
-                      className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition disabled:opacity-50 text-sm font-medium"
-                    >
-                      {unblockingId === block.id ? (
-                        <div className="flex items-center gap-1">
-                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                          <span>Unblocking...</span>
-                        </div>
-                      ) : (
-                        "Unblock"
-                      )}
-                    </button>
                   </div>
+
+                  {/* Unblock Button */}
+                  <button
+                    onClick={() =>
+                      handleUnblock(
+                        block.id,
+                        block.fictional_profiles?.display_name,
+                      )
+                    }
+                    disabled={unblockingId === block.id}
+                    className="btn btn-sm btn-success-soft"
+                  >
+                    {unblockingId === block.id ? (
+                      <>
+                        <span className="spinner h-3 w-3" />
+                        Unblocking...
+                      </>
+                    ) : (
+                      <>
+                        <Icon name="unlock" className="h-3.5 w-3.5" />
+                        Unblock
+                      </>
+                    )}
+                  </button>
                 </div>
               ))}
             </div>
@@ -195,11 +172,8 @@ export default function BlockedUsersModal({ isOpen, onClose, onUnblock }) {
         </div>
 
         {/* Footer */}
-        <div className="sticky bottom-0 bg-white border-t p-4 text-right">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
-          >
+        <div className="modal-footer">
+          <button onClick={onClose} className="btn btn-secondary">
             Close
           </button>
         </div>

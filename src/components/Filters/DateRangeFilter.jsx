@@ -1,7 +1,15 @@
 // src/components/Filters/DateRangeFilter.jsx
 import { useState, useRef, useEffect } from "react";
+import Icon from "../ui/Icon";
 
-export default function DateRangeFilter({ value, onChange, options }) {
+// allowCustom: the custom range only calls onChange("custom"); keep it off
+// unless the caller (and its API) can handle that value.
+export default function DateRangeFilter({
+  value,
+  onChange,
+  options,
+  allowCustom = false,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
@@ -33,108 +41,96 @@ export default function DateRangeFilter({ value, onChange, options }) {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors min-w-[150px]"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        className={`flex h-10 min-w-[160px] items-center justify-between gap-2 rounded-xl border bg-white px-3 text-sm transition ${
+          isOpen
+            ? "border-plum-500/40 ring-4 ring-plum-500/10"
+            : "border-gray-200 hover:border-plum-500/40"
+        }`}
       >
-        <div className="flex items-center gap-2">
-          <svg
-            className="w-4 h-4 text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-            />
-          </svg>
-          <span className="text-sm font-medium text-gray-700">
+        <span className="flex items-center gap-2">
+          <Icon name="calendar" className="h-4 w-4 text-plum-400" />
+          <span className="font-medium text-gray-700">
             {selectedOption.label}
           </span>
-        </div>
-        <svg
-          className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
+        </span>
+        <Icon
+          name="chevronDown"
+          className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-64 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
-          <div className="p-2">
-            {options.map((option) => (
-              <button
-                key={option.value}
-                onClick={() => {
-                  onChange(option.value);
-                  setShowCustom(false);
-                  setIsOpen(false);
-                }}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                  value === option.value && !showCustom
-                    ? "bg-blue-300 text-blue-700"
-                    : "text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-
-            <div className="border-t my-2"></div>
-
+        <div className="absolute top-full left-0 z-40 mt-1.5 w-64 rounded-xl border border-plum-100 bg-white p-1 shadow-pop">
+          {options.map((option) => (
             <button
-              onClick={() => setShowCustom(!showCustom)}
-              className="w-full text-left px-3 py-2 rounded-lg text-sm text-black hover:bg-gray-50 transition-colors"
+              type="button"
+              key={option.value}
+              onClick={() => {
+                onChange(option.value);
+                setShowCustom(false);
+                setIsOpen(false);
+              }}
+              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                value === option.value && !showCustom
+                  ? "bg-plum-50 font-semibold text-plum-700"
+                  : "text-gray-700 hover:bg-gray-50"
+              }`}
             >
-              Custom Range
+              {option.label}
+              {value === option.value && !showCustom && (
+                <Icon name="check" className="h-4 w-4 text-plum-500" />
+              )}
             </button>
+          ))}
 
-            {showCustom && (
-              <div className="mt-2 p-2 border-t">
-                <div className="space-y-2">
+          {allowCustom && (
+            <>
+              <div className="my-1 border-t border-plum-100"></div>
+
+              <button
+                type="button"
+                onClick={() => setShowCustom(!showCustom)}
+                className="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50"
+              >
+                Custom Range
+              </button>
+
+              {showCustom && (
+                <div className="space-y-2 border-t border-plum-100 p-2">
                   <div>
-                    <label className="block text-xs text-black mb-1">
-                      Start Date
-                    </label>
+                    <label className="field-label">Start Date</label>
                     <input
                       type="date"
                       value={customStart}
                       onChange={(e) => setCustomStart(e.target.value)}
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="input h-9"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-black mb-1">
-                      End Date
-                    </label>
+                    <label className="field-label">End Date</label>
                     <input
                       type="date"
                       value={customEnd}
                       onChange={(e) => setCustomEnd(e.target.value)}
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="input h-9"
                     />
                   </div>
                   <button
+                    type="button"
                     onClick={handleCustomApply}
                     disabled={!customStart || !customEnd}
-                    className="w-full py-1.5 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+                    className="btn btn-primary btn-sm w-full"
                   >
                     Apply Range
                   </button>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </>
+          )}
         </div>
       )}
     </div>

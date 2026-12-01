@@ -4,6 +4,16 @@ import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
 import CountryFilter from "../components/Filters/CountryFilter";
 import DefaultAvatar from "../assets/default-avatar-male.svg";
+import {
+  Avatar,
+  Field,
+  Icon,
+  Modal,
+  PageHeader,
+  Pagination,
+  StatCard,
+  TableStateRow,
+} from "../components/ui";
 
 const COUNTRIES = [
   { code: "all", name: "All Countries" },
@@ -136,13 +146,13 @@ export default function MessageAnalytics() {
   const getMessageTypeBadge = (senderType) => {
     if (senderType === "real_user") {
       return (
-        <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+        <span className="badge badge-gold">
           User
         </span>
       );
     } else {
       return (
-        <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+        <span className="badge badge-plum">
           Operator
         </span>
       );
@@ -151,115 +161,123 @@ export default function MessageAnalytics() {
 
   return (
     <Layout>
-      <div className="p-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Message Analytics
-          </h1>
-          <p className="text-gray-500 mt-1">
-            Track individual messages and operator replies
-          </p>
-        </div>
+      <div className="page space-y-6">
+        <PageHeader
+          eyebrow="Overview"
+          title="Message Analytics"
+          subtitle="Track individual messages and operator replies."
+        />
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-sm p-4">
-            <p className="text-sm text-gray-500">Total Messages</p>
-            <p className="text-2xl font-bold text-primary">
-              {stats.totalMessages}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4">
-            <p className="text-sm text-gray-500">User Messages</p>
-            <p className="text-2xl font-bold text-blue-600">
-              {stats.userMessages}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4">
-            <p className="text-sm text-gray-500">Operator Replies</p>
-            <p className="text-2xl font-bold text-green-600">
-              {stats.operatorReplies}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4">
-            <p className="text-sm text-gray-500">Processed Today</p>
-            <p className="text-2xl font-bold text-orange-600">
-              {stats.processedToday}
-            </p>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            label="Total messages"
+            value={Number(stats.totalMessages || 0).toLocaleString()}
+            icon="chat"
+            tone="plum"
+            loading={loading}
+          />
+          <StatCard
+            label="User messages"
+            value={Number(stats.userMessages || 0).toLocaleString()}
+            icon="users"
+            tone="gold"
+            loading={loading}
+          />
+          <StatCard
+            label="Operator replies"
+            value={Number(stats.operatorReplies || 0).toLocaleString()}
+            icon="send"
+            tone="green"
+            loading={loading}
+          />
+          <StatCard
+            label="Processed today"
+            value={Number(stats.processedToday || 0).toLocaleString()}
+            icon="clock"
+            tone="blue"
+            loading={loading}
+            hint="Operator replies sent today"
+          />
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <div className="flex flex-wrap gap-4 items-center">
-            {/* Country Filter */}
-            <CountryFilter
-              countries={COUNTRIES}
-              value={selectedCountry}
-              onChange={(value) => {
-                console.log("Country changed to:", value);
-                setSelectedCountry(value);
-              }}
-            />
+        <div className="filter-bar">
+          {/* Country Filter */}
+          <CountryFilter
+            countries={COUNTRIES}
+            value={selectedCountry}
+            onChange={(value) => {
+              console.log("Country changed to:", value);
+              setSelectedCountry(value);
+            }}
+          />
 
-            {/* Start Date */}
+          {/* Date range */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <input
               type="date"
               value={startDate}
+              aria-label="Start date"
               onChange={(e) => {
                 console.log("Start date changed to:", e.target.value);
                 setStartDate(e.target.value);
               }}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="input w-auto"
             />
-
-            {/* End Date */}
+            <span className="text-xs text-gray-400">to</span>
             <input
               type="date"
               value={endDate}
+              aria-label="End date"
               onChange={(e) => {
                 console.log("End date changed to:", e.target.value);
                 setEndDate(e.target.value);
               }}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="input w-auto"
             />
+          </div>
 
-            {/* Operator Type Filter */}
-            {/* Operator Type Filter - Mobile friendly */}
-            <select
-              value={operatorTypeFilter}
-              onChange={(e) => {
-                console.log("Operator type changed to:", e.target.value);
-                setOperatorTypeFilter(e.target.value);
-              }}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white min-w-[120px]"
-              style={{ WebkitAppearance: "menulist", appearance: "menulist" }}
-            >
-              {OPERATOR_TYPES.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+          {/* Operator Type Filter */}
+          <select
+            value={operatorTypeFilter}
+            aria-label="Operator type"
+            onChange={(e) => {
+              console.log("Operator type changed to:", e.target.value);
+              setOperatorTypeFilter(e.target.value);
+            }}
+            className="select w-auto min-w-[150px]"
+          >
+            {OPERATOR_TYPES.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
-            {/* Message Type Filter - Mobile friendly */}
-            <select
-              value={messageTypeFilter}
-              onChange={(e) => {
-                console.log("Message type changed to:", e.target.value);
-                setMessageTypeFilter(e.target.value);
-              }}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white min-w-[120px]"
-              style={{ WebkitAppearance: "menulist", appearance: "menulist" }}
-            >
-              {MESSAGE_TYPES.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+          {/* Message Type Filter */}
+          <select
+            value={messageTypeFilter}
+            aria-label="Message type"
+            onChange={(e) => {
+              console.log("Message type changed to:", e.target.value);
+              setMessageTypeFilter(e.target.value);
+            }}
+            className="select w-auto min-w-[150px]"
+          >
+            {MESSAGE_TYPES.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
-            {/* Search Input */}
+          {/* Search Input */}
+          <div className="relative min-w-[200px] flex-1">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+            />
             <input
               type="text"
               value={searchTerm}
@@ -268,205 +286,152 @@ export default function MessageAnalytics() {
                 setSearchTerm(e.target.value);
               }}
               placeholder="Search by username or message..."
-              className="flex-1 min-w-50 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="input pl-9"
             />
-
-            {/* Search Button */}
-            <button
-              onClick={fetchMessages}
-              className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition"
-            >
-              Search
-            </button>
           </div>
-        </div>
 
-        {/* Stats Summary */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <p className="text-gray-600">
-            Total Messages Found: <span className="font-semibold">{total}</span>
-          </p>
-          {searchTerm && (
-            <p className="text-sm text-gray-500 mt-1">
-              Showing results for: "{searchTerm}"
-            </p>
-          )}
+          {/* Search Button */}
+          <button onClick={fetchMessages} className="btn btn-primary">
+            <Icon name="search" className="h-4 w-4" />
+            Search
+          </button>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+        <div className="card overflow-hidden">
+          <div className="card-header">
+            <div className="min-w-0">
+              <h2 className="card-title">Messages</h2>
+              {searchTerm && (
+                <p className="truncate text-xs text-gray-500">
+                  Showing results for: "{searchTerm}"
+                </p>
+              )}
+            </div>
+            <span className="badge badge-plum">
+              {Number(total).toLocaleString()} found
+            </span>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    User
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Fictional Profile
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Message
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Operator
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Processed (Today)
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Type
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Country
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Time
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Actions
-                  </th>
+                  <th>User</th>
+                  <th>Profile</th>
+                  <th>Message</th>
+                  <th>Operator</th>
+                  <th>Processed (Today)</th>
+                  <th>Type</th>
+                  <th>Country</th>
+                  <th>Time</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan="9" className="text-center p-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    </td>
-                  </tr>
-                ) : messages.length === 0 ? (
-                  <tr>
-                    <td colSpan="9" className="text-center p-8 text-gray-500">
-                      No messages found
-                    </td>
-                  </tr>
+                {loading || messages.length === 0 ? (
+                  <TableStateRow
+                    colSpan={9}
+                    loading={loading}
+                    empty={!loading && messages.length === 0}
+                    icon="mail"
+                    title="No messages found"
+                    description="Try clearing a filter or widening the date range."
+                  />
                 ) : (
                   messages.map((msg) => (
-                    <tr key={msg.id} className="border-b hover:bg-gray-50">
-                      <td className="p-4">
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {msg.user?.display_name || "Unknown User"}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            {msg.user?.email || "No email"}
-                          </p>
+                    <tr key={msg.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={msg.user?.display_name}
+                            size="h-8 w-8"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-medium whitespace-nowrap text-gray-900">
+                              {msg.user?.display_name || "Unknown User"}
+                            </p>
+                            <p className="max-w-[180px] truncate text-xs text-gray-500">
+                              {msg.user?.email || "No email"}
+                            </p>
+                          </div>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <p className="font-medium text-gray-900">
+                      <td>
+                        <p className="font-medium whitespace-nowrap text-gray-900">
                           {msg.fictional?.display_name || "Unknown Profile"}
                         </p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                           {msg.fictional?.country || "N/A"}
                         </p>
                       </td>
-                      <td className="p-4 max-w-xs">
-                        <div className="max-h-20 overflow-y-auto text-sm text-gray-700 whitespace-pre-wrap break-words">
-                          {/* Check if there's an image URL */}
+                      <td className="min-w-[220px] max-w-xs">
+                        <div className="max-h-20 overflow-y-auto text-sm break-words whitespace-pre-wrap text-gray-700">
                           {msg.image_url ? (
-                            // Has image
                             <div className="space-y-1">
-                              <div className="flex items-center gap-1 text-blue-500">
-                                <svg
-                                  className="w-4 h-4 shrink-0"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <rect
-                                    x="2"
-                                    y="4"
-                                    width="20"
-                                    height="18"
-                                    rx="2"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                  />
-                                  <circle
-                                    cx="8.5"
-                                    cy="9.5"
-                                    r="2.5"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                  />
-                                  <path
-                                    d="M21 15l-5-4-3 3-4-4-5 5"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                  />
-                                </svg>
-                                <span className="text-xs text-gray-500">
-                                  📷 Photo
-                                </span>
-                              </div>
+                              <span className="badge badge-blue">
+                                <Icon name="image" className="h-3 w-3" />
+                                Photo
+                              </span>
                               {msg.content && (
-                                <p className="text-gray-700 mt-1">
-                                  {msg.content}
-                                </p>
+                                <p className="text-gray-700">{msg.content}</p>
                               )}
                             </div>
                           ) : msg.content ? (
-                            // No image, has text
                             <p className="text-gray-700">{msg.content}</p>
                           ) : (
-                            // No image, no text (fallback)
-                            <span className="text-gray-400 text-sm">
+                            <span className="text-xs text-gray-400">
                               No content
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td>
                         {msg.operator ? (
                           <div>
-                            <p className="font-medium text-gray-900">
+                            <p className="font-medium whitespace-nowrap text-gray-900">
                               {msg.operator.username}
                             </p>
                             <p className="text-xs text-gray-500 capitalize">
                               {msg.operator.operator_type}
-                              {!msg.is_direct_operator &&
-                                msg.sender_type === "real_user" && (
-                                  <span className="text-yellow-500 ml-1 text-xs">
-                                    (handled this conversation)
-                                  </span>
-                                )}
                             </p>
+                            {!msg.is_direct_operator &&
+                              msg.sender_type === "real_user" && (
+                                <p className="text-[11px] whitespace-nowrap text-gold-700">
+                                  handled this conversation
+                                </p>
+                              )}
                           </div>
                         ) : (
-                          <span className="text-sm text-gray-400">
+                          <span className="text-xs whitespace-nowrap text-gray-400">
                             Not assigned yet
                           </span>
                         )}
                       </td>
-                      <td className="p-4">
+                      <td>
                         {msg.operator ? (
-                          <span className="font-semibold text-green-600">
+                          <span className="font-semibold text-emerald-600 tabular-nums">
                             {msg.processed_today || 0}
                           </span>
                         ) : (
-                          <span className="text-sm text-gray-400">-</span>
+                          <span className="text-gray-300">-</span>
                         )}
                       </td>
-                      <td className="p-4">
-                        {getMessageTypeBadge(msg.sender_type)}
-                      </td>
-                      <td className="p-4">
-                        <span className="px-2 py-1 bg-gray-100 rounded-full text-xs">
+                      <td>{getMessageTypeBadge(msg.sender_type)}</td>
+                      <td>
+                        <span className="badge badge-gray">
                           {msg.user?.country || msg.fictional?.country || "N/A"}
                         </span>
                       </td>
-                      <td className="p-4 text-sm text-gray-500">
+                      <td className="text-xs whitespace-nowrap text-gray-500">
                         {formatDate(msg.created_at)}
                       </td>
-                      <td className="p-4">
+                      <td className="text-right">
                         <button
                           onClick={() => handleViewDetails(msg)}
-                          className="px-3 py-1 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+                          className="btn btn-sm btn-secondary"
                         >
-                          View Details
+                          <Icon name="eye" className="h-3.5 w-3.5" />
+                          Details
                         </button>
                       </td>
                     </tr>
@@ -478,142 +443,87 @@ export default function MessageAnalytics() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center p-4 border-t">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="px-4 py-2 text-sm bg-blue-600 rounded-lg disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 text-sm bg-blue-600 rounded-lg disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              total={total}
+              pageSize={limit}
+              itemLabel="messages"
+              onPageChange={setCurrentPage}
+            />
           )}
         </div>
       </div>
 
       {/* Message Details Modal */}
       {showDetailsModal && selectedMessage && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">
-                Message Details
-              </h2>
-              <button
-                onClick={() => setShowDetailsModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
-              >
-                ×
-              </button>
+        <Modal
+          size="lg"
+          title="Message Details"
+          subtitle={formatDate(selectedMessage.created_at)}
+          onClose={() => setShowDetailsModal(false)}
+        >
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="User">
+                {selectedMessage.user?.display_name || "Unknown"}
+                <span className="block text-xs font-normal text-gray-500">
+                  {selectedMessage.user?.email}
+                </span>
+                <span className="block text-xs font-normal text-gray-500">
+                  City: {selectedMessage.user?.city || "N/A"}
+                </span>
+              </Field>
+              <Field label="Profile">
+                {selectedMessage.fictional?.display_name || "Unknown"}
+                <span className="block text-xs font-normal text-gray-500">
+                  Country: {selectedMessage.fictional?.country || "N/A"}
+                </span>
+              </Field>
+              <Field label="Operator">
+                {selectedMessage.operator?.username || "Not assigned"}
+                {selectedMessage.operator?.operator_type && (
+                  <span className="block text-xs font-normal text-gray-500 capitalize">
+                    Type: {selectedMessage.operator.operator_type}
+                  </span>
+                )}
+              </Field>
+              <Field label="Processed Today">
+                <span className="text-emerald-600">
+                  {selectedMessage.processed_today || 0}
+                </span>
+              </Field>
+              <Field label="Message Type">
+                {getMessageTypeBadge(selectedMessage.sender_type)}
+              </Field>
+              <Field label="Conversation ID">
+                <span className="font-mono text-xs break-all">
+                  {selectedMessage.conversation_id}
+                </span>
+              </Field>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-500">User</p>
-                  <p className="font-medium">
-                    {selectedMessage.user?.display_name || "Unknown"}
+            <div>
+              <p className="detail-label mb-1">Message Content</p>
+              <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl bg-plum-50/60 p-4">
+                {selectedMessage.image_url && (
+                  <img
+                    src={selectedMessage.image_url}
+                    alt="Message"
+                    className="max-h-60 max-w-full rounded-lg"
+                  />
+                )}
+                {selectedMessage.image_url && !selectedMessage.content && (
+                  <p className="text-sm text-gray-500">Sent a photo</p>
+                )}
+                {selectedMessage.content && (
+                  <p className="text-sm whitespace-pre-wrap text-gray-800">
+                    {selectedMessage.content}
                   </p>
-                  <p className="text-sm text-gray-500">
-                    {selectedMessage.user?.email}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    City: {selectedMessage.user?.city || "N/A"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Fictional Profile</p>
-                  <p className="font-medium">
-                    {selectedMessage.fictional?.display_name || "Unknown"}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    Country: {selectedMessage.fictional?.country || "N/A"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Operator</p>
-                  <p className="font-medium">
-                    {selectedMessage.operator?.username || "Not assigned"}
-                  </p>
-                  {selectedMessage.operator?.operator_type && (
-                    <p className="text-sm text-gray-500 capitalize">
-                      Type: {selectedMessage.operator.operator_type}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Processed Today</p>
-                  <p className="font-medium text-green-600">
-                    {selectedMessage.processed_today || 0}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Message Type</p>
-                  <p className="font-medium capitalize">
-                    {selectedMessage.sender_type === "real_user"
-                      ? "User Message"
-                      : "Operator Reply"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Sent At</p>
-                  <p className="font-medium">
-                    {formatDate(selectedMessage.created_at)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Conversation ID</p>
-                  <p className="font-medium text-xs">
-                    {selectedMessage.conversation_id}
-                  </p>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Message Content</p>
-                <div className="bg-gray-50 rounded-lg p-4 max-h-48 overflow-y-auto">
-                  {selectedMessage.image_url && !selectedMessage.content && (
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={selectedMessage.image_url}
-                        alt="Message"
-                        className="max-w-full rounded-lg"
-                      />
-                      <p className="text-gray-500 text-sm">Sent a photo</p>
-                    </div>
-                  )}
-                  {selectedMessage.image_url && selectedMessage.content && (
-                    <div className="space-y-2">
-                      <img
-                        src={selectedMessage.image_url}
-                        alt="Message"
-                        className="max-w-full rounded-lg"
-                      />
-                      <p className="text-gray-800 whitespace-pre-wrap">
-                        {selectedMessage.content}
-                      </p>
-                    </div>
-                  )}
-                  {!selectedMessage.image_url && selectedMessage.content && (
-                    <p className="text-gray-800 whitespace-pre-wrap">
-                      {selectedMessage.content}
-                    </p>
-                  )}
-                </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </Layout>
   );

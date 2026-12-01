@@ -5,6 +5,16 @@ import Layout from "../components/Layout/Layout";
 import CountryFilter from "../components/Filters/CountryFilter";
 import DateRangeFilter from "../components/Filters/DateRangeFilter";
 import DefaultAvatar from "../assets/default-avatar-male.svg";
+import {
+  PageHeader,
+  StatCard,
+  TableStateRow,
+  Modal,
+  Field,
+  Avatar,
+  EmptyState,
+  Icon,
+} from "../components/ui";
 
 const COUNTRIES = [
   { code: "all", name: "All Countries" },
@@ -214,205 +224,282 @@ export default function Conversations() {
     return pages;
   };
 
+  const operatorTypeBadge = (type) => {
+    const tone =
+      type === "poke"
+        ? "badge-gold"
+        : type === "stopped"
+          ? "badge-amber"
+          : type === "outreach"
+            ? "badge-blue"
+            : "badge-plum";
+    return <span className={`badge ${tone} capitalize`}>{type || "regular"}</span>;
+  };
+
+  const yesNo = (value) =>
+    value ? (
+      <span className="badge badge-green">Yes</span>
+    ) : (
+      <span className="badge badge-gray">No</span>
+    );
+
+  const DATE_PRESETS = [
+    { value: "today", label: "Today" },
+    { value: "yesterday", label: "Yesterday" },
+    { value: "week", label: "Last 7 Days" },
+    { value: "month", label: "Last 30 Days" },
+    { value: "all", label: "All Time" },
+  ];
+
+  const renderProfileDetails = (profile, extra) => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Field label="Display Name">{profile?.display_name || "N/A"}</Field>
+      {extra}
+      <Field label="Age">{profile?.age || "N/A"}</Field>
+      <Field label="Gender">
+        <span className="capitalize">{profile?.gender || "N/A"}</span>
+      </Field>
+      <Field label="Country">{profile?.country || "N/A"}</Field>
+      <Field label="State">{profile?.state || "N/A"}</Field>
+      <Field label="City">{profile?.city || "N/A"}</Field>
+      <Field label="Height">
+        {profile?.height ? `${profile.height} cm` : "N/A"}
+      </Field>
+      <Field label="Body Type">
+        <span className="capitalize">{profile?.body_type || "N/A"}</span>
+      </Field>
+      <Field label="Hair Color">
+        <span className="capitalize">{profile?.hair_color || "N/A"}</span>
+      </Field>
+      <Field label="Eye Color">
+        <span className="capitalize">{profile?.eye_color || "N/A"}</span>
+      </Field>
+      <Field label="Relationship">
+        <span className="capitalize">{profile?.relationship || "N/A"}</span>
+      </Field>
+      <Field label="Tattoo">{yesNo(profile?.tattoo)}</Field>
+      <Field label="Piercing">{yesNo(profile?.piercing)}</Field>
+      <Field label="Smoker">{yesNo(profile?.smoker)}</Field>
+    </div>
+  );
+
+  const renderInterests = (interests, tone) => (
+    <div className="mt-1 flex flex-wrap gap-1.5">
+      {interests?.length > 0 ? (
+        interests.slice(0, 10).map((interest, idx) => (
+          <span key={idx} className={`badge ${tone}`}>
+            {interest}
+          </span>
+        ))
+      ) : (
+        <span className="text-sm font-normal text-gray-400">
+          No interests listed
+        </span>
+      )}
+      {interests?.length > 10 && (
+        <span className="text-xs font-normal text-gray-400">
+          +{interests.length - 10} more
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <Layout>
-      <div className="p-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Conversations</h1>
-          <p className="text-gray-500 mt-1">
-            View all user-fictional conversations
-          </p>
-        </div>
+      <div className="page space-y-6">
+        <PageHeader
+          eyebrow="Overview"
+          title="Conversations"
+          subtitle="Every conversation between members and profiles, with the operator who handled it."
+          actions={
+            <button
+              type="button"
+              onClick={fetchConversations}
+              className="btn border border-white/20 bg-white/10 text-white hover:bg-white/20"
+            >
+              <Icon name="refresh" className="h-4 w-4" />
+              Refresh
+            </button>
+          }
+        />
 
         {/* Filters */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <div className="flex flex-wrap gap-4 items-center">
-            <CountryFilter
-              countries={COUNTRIES}
-              value={selectedCountry}
-              onChange={setSelectedCountry}
+        <div className="filter-bar">
+          <CountryFilter
+            countries={COUNTRIES}
+            value={selectedCountry}
+            onChange={setSelectedCountry}
+          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="conv-start">
+              Start Date
+            </label>
+            <input
+              id="conv-start"
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="input w-auto"
+              title="Start date"
             />
-            <div className="flex flex-wrap gap-4 items-end">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            </div>
-            <select
-              value={operatorTypeFilter}
-              onChange={(e) => {
-                setOperatorTypeFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="all">All Operators</option>
-              <option value="regular">Regular Operators</option>
-              <option value="poke">Poke Operators</option>
-              <option value="stopped">Stopped Operators</option>
-            </select>
+            <span className="text-xs text-gray-400">to</span>
+            <label className="sr-only" htmlFor="conv-end">
+              End Date
+            </label>
+            <input
+              id="conv-end"
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="input w-auto"
+              title="End date"
+            />
+          </div>
+          <select
+            value={operatorTypeFilter}
+            onChange={(e) => {
+              setOperatorTypeFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="select w-auto min-w-[170px]"
+          >
+            <option value="all">All Operators</option>
+            <option value="regular">Regular Operators</option>
+            <option value="poke">Poke Operators</option>
+            <option value="stopped">Stopped Operators</option>
+          </select>
 
+          <div className="relative min-w-[200px] flex-1">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+            />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by username..."
-              className="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="input pl-9"
             />
-            <button
-              onClick={fetchConversations}
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={fetchConversations}
+            className="btn btn-primary"
+          >
+            <Icon name="search" className="h-4 w-4" />
+            Search
+          </button>
         </div>
 
-        {/* Stats */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <p className="text-gray-600">
-            Total Conversations: <span className="font-semibold">{total}</span>
-          </p>
+        {/* Summary */}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+          <span className="badge badge-plum">
+            {Number(total).toLocaleString()} conversations
+          </span>
           {searchTerm && (
-            <p className="text-sm text-gray-500 mt-1">
-              Showing results for: "{searchTerm}"
-            </p>
+            <span className="badge badge-gray">
+              Results for “{searchTerm}”
+            </span>
           )}
           {operatorTypeFilter !== "all" && (
-            <p className="text-sm text-gray-500 mt-1">
-              Filtered by:{" "}
+            <span className="badge badge-gold">
               {operatorTypeFilter === "regular"
                 ? "Regular"
                 : operatorTypeFilter === "poke"
                   ? "Poke"
                   : "Stopped"}{" "}
               Operators
-            </p>
+            </span>
           )}
-          <p className="text-sm text-gray-500 mt-1">
+          <span className="text-xs text-gray-400">
             Page {currentPage} of {totalPages}
-          </p>
+          </span>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+        <div className="card overflow-hidden">
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    User
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Fictional Profile
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Operator
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Country
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Last Message
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Actions
-                  </th>
+                  <th>User</th>
+                  <th>Profile</th>
+                  <th>Operator</th>
+                  <th>Country</th>
+                  <th>Last Message</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan="6" className="text-center p-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    </td>
-                  </tr>
-                ) : conversations.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" className="text-center p-8 text-gray-500">
-                      No conversations found
-                    </td>
-                  </tr>
+                {loading || conversations.length === 0 ? (
+                  <TableStateRow
+                    colSpan={6}
+                    loading={loading}
+                    empty={!loading && conversations.length === 0}
+                    icon="chat"
+                    title="No conversations found"
+                    description="Try a different date range, country or search."
+                  />
                 ) : (
                   conversations.map((conv) => (
-                    <tr key={conv.id} className="border-b hover:bg-gray-50">
-                      <td className="p-4">
-                        <div>
-                          <p className="font-medium text-gray-900">
+                    <tr key={conv.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={conv.user_profiles?.display_name}
+                            size="h-8 w-8"
+                          />
+                          <p className="font-medium whitespace-nowrap text-gray-900">
                             {conv.user_profiles?.display_name || "Unknown User"}
                           </p>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <p className="font-medium text-gray-900">
+                      <td>
+                        <p className="font-medium whitespace-nowrap text-gray-900">
                           {conv.fictional_profiles?.display_name ||
                             "Unknown Profile"}
                         </p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                           {conv.fictional_profiles?.country || "N/A"}
                         </p>
                       </td>
-                      <td className="p-4">
+                      <td>
                         {conv.operator ? (
                           <button
+                            type="button"
                             onClick={() => handleViewOperator(conv.operator)}
-                            className="px-3 py-1 text-sm bg-blue-500 text-white rounded-full hover:bg-blue-600 transition"
+                            className="inline-flex items-center gap-2 rounded-full border border-plum-200 bg-plum-50 py-1 pr-3 pl-1 text-xs font-semibold whitespace-nowrap text-plum-700 transition hover:border-plum-400 hover:bg-plum-100"
                           >
+                            <Avatar
+                              name={conv.operator.username}
+                              size="h-6 w-6"
+                            />
                             {conv.operator.username}
                           </button>
                         ) : (
-                          <span className="text-sm text-gray-400">
-                            Not assigned
-                          </span>
+                          <span className="badge badge-gray">Not assigned</span>
                         )}
                       </td>
-                      <td className="p-4">
-                        <span className="px-2 py-1 bg-gray-100 rounded-full text-xs">
+                      <td>
+                        <span className="badge badge-gray">
                           {conv.user_profiles?.country ||
                             conv.fictional_profiles?.country ||
                             "N/A"}
                         </span>
                       </td>
-                      <td className="p-4 text-sm text-gray-500">
+                      <td className="text-xs whitespace-nowrap text-gray-500">
                         {conv.last_message_at
                           ? formatDate(conv.last_message_at)
                           : formatDate(conv.created_at)}
                       </td>
-                      <td className="p-4">
+                      <td className="text-right">
                         <button
+                          type="button"
                           onClick={() => handleViewDetails(conv)}
-                          className="px-3 py-1 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+                          className="btn btn-secondary btn-sm"
                         >
+                          <Icon name="eye" className="h-3.5 w-3.5" />
                           View Details
                         </button>
                       </td>
@@ -423,910 +510,530 @@ export default function Conversations() {
             </table>
           </div>
 
-          {/* ✅ Updated Pagination with proper styling */}
+          {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center p-4 border-t">
-              <button
-                onClick={goToPreviousPage}
-                disabled={currentPage === 1}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition"
-              >
-                Previous
-              </button>
-
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-plum-100/80 px-4 py-3 sm:px-5">
+              <p className="text-xs text-gray-500">
+                Showing {conversations.length} of{" "}
+                {Number(total).toLocaleString()} conversations
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={goToPreviousPage}
+                  disabled={currentPage === 1}
+                  className="btn btn-secondary btn-sm"
+                >
+                  <Icon name="chevronLeft" className="h-4 w-4" />
+                  Previous
+                </button>
                 {getPageNumbers().map((page) => (
                   <button
+                    type="button"
                     key={page}
                     onClick={() => goToPage(page)}
-                    className={`px-3 py-1 rounded-lg text-sm transition ${
-                      currentPage === page
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 hover:bg-gray-200 text-gray-700"
+                    className={`btn btn-sm min-w-8 px-2 tabular-nums ${
+                      currentPage === page ? "btn-primary" : "btn-ghost"
                     }`}
                   >
                     {page}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={goToNextPage}
+                  disabled={currentPage === totalPages}
+                  className="btn btn-secondary btn-sm"
+                >
+                  Next
+                  <Icon name="chevronRight" className="h-4 w-4" />
+                </button>
               </div>
-
-              <button
-                onClick={goToNextPage}
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition"
-              >
-                Next
-              </button>
             </div>
           )}
-        </div>
-
-        {/* Total count and page info */}
-        <div className="mt-4 text-center text-sm text-gray-400">
-          Showing {conversations.length} of {total} conversations
         </div>
       </div>
 
       {/* Operator Stats Modal */}
       {showOperatorModal && selectedOperator && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">
-                  Operator Statistics
-                </h2>
-                <p className="text-gray-500">{selectedOperator.username}</p>
+        <Modal
+          onClose={() => setShowOperatorModal(false)}
+          title="Operator Statistics"
+          subtitle={selectedOperator.username}
+          size="xl"
+        >
+          <div className="space-y-6">
+            {/* Operator Info */}
+            <section className="rounded-2xl border border-plum-100 bg-plum-50/40 p-4">
+              <p className="eyebrow mb-3">Operator Details</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Username">{selectedOperator.username}</Field>
+                <Field label="Full Name">
+                  {selectedOperator.full_name || "-"}
+                </Field>
+                <Field label="Email">{selectedOperator.email || "-"}</Field>
+                <Field label="Role">
+                  <span className="capitalize">{selectedOperator.role}</span>
+                </Field>
+                <Field label="Type">
+                  {operatorTypeBadge(selectedOperator.operator_type)}
+                </Field>
+                <Field label="Status">
+                  {selectedOperator.is_blocked ? (
+                    <span className="badge badge-red">Blocked</span>
+                  ) : (
+                    <span className="badge badge-green">Active</span>
+                  )}
+                </Field>
+                <Field label="Joined">
+                  {selectedOperator.created_at
+                    ? new Date(selectedOperator.created_at).toLocaleDateString()
+                    : "-"}
+                </Field>
               </div>
-              <button
-                onClick={() => setShowOperatorModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
-              >
-                ×
-              </button>
-            </div>
+            </section>
 
-            <div className="p-6">
-              {/* Operator Info */}
-              <div className="bg-gray-50 rounded-xl p-4 mb-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                  Operator Details
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  <div>
-                    <p className="text-sm text-gray-500">Username</p>
-                    <p className="font-medium">{selectedOperator.username}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Full Name</p>
-                    <p className="font-medium">
-                      {selectedOperator.full_name || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Email</p>
-                    <p className="font-medium">
-                      {selectedOperator.email || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Role</p>
-                    <p className="font-medium capitalize">
-                      {selectedOperator.role}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Status</p>
-                    <p
-                      className={`font-medium ${selectedOperator.is_blocked ? "text-red-600" : "text-green-600"}`}
-                    >
-                      {selectedOperator.is_blocked ? "Blocked" : "Active"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Joined</p>
-                    <p className="font-medium">
-                      {new Date(
-                        selectedOperator.created_at,
-                      ).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
+            {/* Date Range Filter */}
+            <section>
+              <p className="eyebrow mb-3">Message Activity</p>
+              <div className="mb-3 flex flex-wrap gap-2">
+                {DATE_PRESETS.map((preset) => (
+                  <button
+                    type="button"
+                    key={preset.value}
+                    onClick={() => handleDateRangeChange(preset.value)}
+                    className={`btn btn-sm ${
+                      operatorDateRange.preset === preset.value
+                        ? "btn-primary"
+                        : "btn-secondary"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
-
-              {/* Date Range Filter */}
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                  Message Activity
-                </h3>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  <button
-                    onClick={() => handleDateRangeChange("today")}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition ${
-                      operatorDateRange.preset === "today"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    Today
-                  </button>
-                  <button
-                    onClick={() => handleDateRangeChange("yesterday")}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition ${
-                      operatorDateRange.preset === "yesterday"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    Yesterday
-                  </button>
-                  <button
-                    onClick={() => handleDateRangeChange("week")}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition ${
-                      operatorDateRange.preset === "week"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    Last 7 Days
-                  </button>
-                  <button
-                    onClick={() => handleDateRangeChange("month")}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition ${
-                      operatorDateRange.preset === "month"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    Last 30 Days
-                  </button>
-                  <button
-                    onClick={() => handleDateRangeChange("all")}
-                    className={`px-3 py-1.5 text-sm rounded-lg transition ${
-                      operatorDateRange.preset === "all"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    All Time
-                  </button>
-                </div>
-                <div className="flex gap-3 items-center">
-                  <input
-                    type="date"
-                    value={operatorDateRange.startDate}
-                    onChange={(e) => {
-                      const newRange = {
-                        ...operatorDateRange,
-                        startDate: e.target.value,
-                        preset: "custom",
-                      };
-                      setOperatorDateRange(newRange);
-                      fetchOperatorStats(
-                        selectedOperator.id,
-                        selectedOperator.username,
-                        newRange,
-                      );
-                    }}
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  />
-                  <span className="text-gray-500">to</span>
-                  <input
-                    type="date"
-                    value={operatorDateRange.endDate}
-                    onChange={(e) => {
-                      const newRange = {
-                        ...operatorDateRange,
-                        endDate: e.target.value,
-                        preset: "custom",
-                      };
-                      setOperatorDateRange(newRange);
-                      fetchOperatorStats(
-                        selectedOperator.id,
-                        selectedOperator.username,
-                        newRange,
-                      );
-                    }}
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  />
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="date"
+                  value={operatorDateRange.startDate}
+                  onChange={(e) => {
+                    const newRange = {
+                      ...operatorDateRange,
+                      startDate: e.target.value,
+                      preset: "custom",
+                    };
+                    setOperatorDateRange(newRange);
+                    fetchOperatorStats(
+                      selectedOperator.id,
+                      selectedOperator.username,
+                      newRange,
+                    );
+                  }}
+                  className="input w-auto"
+                />
+                <span className="text-xs text-gray-400">to</span>
+                <input
+                  type="date"
+                  value={operatorDateRange.endDate}
+                  onChange={(e) => {
+                    const newRange = {
+                      ...operatorDateRange,
+                      endDate: e.target.value,
+                      preset: "custom",
+                    };
+                    setOperatorDateRange(newRange);
+                    fetchOperatorStats(
+                      selectedOperator.id,
+                      selectedOperator.username,
+                      newRange,
+                    );
+                  }}
+                  className="input w-auto"
+                />
               </div>
+            </section>
 
-              {/* Stats Cards */}
-              {operatorStats && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                  <div className="bg-blue-50 rounded-xl p-4 text-center">
-                    <p className="text-2xl font-bold text-blue-600">
-                      {operatorStats.daily || 0}
-                    </p>
-                    <p className="text-sm text-gray-600">Today</p>
-                  </div>
-                  <div className="bg-green-50 rounded-xl p-4 text-center">
-                    <p className="text-2xl font-bold text-green-600">
-                      {operatorStats.weekly || 0}
-                    </p>
-                    <p className="text-sm text-gray-600">This Week</p>
-                  </div>
-                  <div className="bg-purple-50 rounded-xl p-4 text-center">
-                    <p className="text-2xl font-bold text-purple-600">
-                      {operatorStats.monthly || 0}
-                    </p>
-                    <p className="text-sm text-gray-600">This Month</p>
-                  </div>
-                  <div className="bg-orange-50 rounded-xl p-4 text-center">
-                    <p className="text-2xl font-bold text-orange-600">
-                      {operatorStats.allTime || 0}
-                    </p>
-                    <p className="text-sm text-gray-600">All Time</p>
-                  </div>
-                </div>
-              )}
+            {/* Stats Cards */}
+            {operatorStats && (
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <StatCard
+                  label="Today"
+                  value={(operatorStats.daily || 0).toLocaleString()}
+                  icon="clock"
+                  tone="plum"
+                  loading={loadingStats}
+                />
+                <StatCard
+                  label="This Week"
+                  value={(operatorStats.weekly || 0).toLocaleString()}
+                  icon="calendar"
+                  tone="gold"
+                  loading={loadingStats}
+                />
+                <StatCard
+                  label="This Month"
+                  value={(operatorStats.monthly || 0).toLocaleString()}
+                  icon="trendingUp"
+                  tone="green"
+                  loading={loadingStats}
+                />
+                <StatCard
+                  label="All Time"
+                  value={(operatorStats.allTime || 0).toLocaleString()}
+                  icon="activity"
+                  tone="blue"
+                  loading={loadingStats}
+                />
+              </div>
+            )}
 
-              {/* Messages Table */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                  Messages Processed
-                </h3>
-                {loadingStats ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-                  </div>
-                ) : operatorMessages.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
-                    No messages found for the selected period
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-gray-50 border-b">
-                        <tr>
-                          <th className="text-left p-3 text-sm font-semibold text-gray-600">
-                            Date
-                          </th>
-                          <th className="text-left p-3 text-sm font-semibold text-gray-600">
-                            User
-                          </th>
-                          <th className="text-left p-3 text-sm font-semibold text-gray-600">
-                            Fictional Profile
-                          </th>
-                          <th className="text-left p-3 text-sm font-semibold text-gray-600">
-                            Message
-                          </th>
-                          <th className="text-left p-3 text-sm font-semibold text-gray-600">
-                            Time
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {operatorMessages.map((msg) => (
-                          <tr
-                            key={msg.id}
-                            className="border-b hover:bg-gray-50"
-                          >
-                            <td className="p-3 text-sm">
+            {/* Messages Table */}
+            <section>
+              <p className="eyebrow mb-3">Messages Processed</p>
+              <div className="card overflow-hidden">
+                <div className="table-wrap max-h-[45vh]">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Profile</th>
+                        <th>Message</th>
+                        <th>Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {loadingStats || operatorMessages.length === 0 ? (
+                        <TableStateRow
+                          colSpan={5}
+                          loading={loadingStats}
+                          empty={!loadingStats && operatorMessages.length === 0}
+                          icon="mail"
+                          title="No messages found"
+                          description="Nothing was sent in the selected period."
+                        />
+                      ) : (
+                        operatorMessages.map((msg) => (
+                          <tr key={msg.id}>
+                            <td className="text-xs whitespace-nowrap">
                               {new Date(msg.created_at).toLocaleDateString()}
                             </td>
-                            <td className="p-3 text-sm">
+                            <td className="whitespace-nowrap">
                               {msg.user?.display_name || "Unknown"}
                             </td>
-                            <td className="p-3 text-sm">
+                            <td className="whitespace-nowrap">
                               {msg.fictional?.display_name || "Unknown"}
                             </td>
-                            <td className="p-3 text-sm max-w-xs truncate">
-                              {msg.content || "📷 Sent a photo"}
+                            <td className="max-w-xs truncate">
+                              {msg.content || (
+                                <span className="inline-flex items-center gap-1 text-gray-500">
+                                  <Icon name="image" className="h-3.5 w-3.5" />
+                                  Sent a photo
+                                </span>
+                              )}
                             </td>
-                            <td className="p-3 text-sm">
+                            <td className="text-xs whitespace-nowrap text-gray-500">
                               {new Date(msg.created_at).toLocaleTimeString()}
                             </td>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* View Details Modal */}
       {showDetailsModal && selectedConversation && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">
-                Conversation Details
-              </h2>
-              <button
-                onClick={() => setShowDetailsModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="p-6">
-              {/* User Section */}
-              <div className="mb-8">
-                <div className="mb-4 flex items-center gap-2">
-                  <img
-                    src={
-                      selectedConversation.user_profiles?.profile_img ||
-                      DefaultAvatar
-                    }
-                    alt={selectedConversation.user_profiles?.display_name}
-                    className="w-14 h-14 rounded-xl object-cover border-2 border-white/30"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = DefaultAvatar;
-                    }}
-                  />
-                  <span className="font-semibold text-gray-800 text-lg">
-                    User Details
-                  </span>
+        <Modal
+          onClose={() => setShowDetailsModal(false)}
+          title="Conversation Details"
+          subtitle={`${selectedConversation.user_profiles?.display_name || "Unknown User"} · ${
+            selectedConversation.fictional_profiles?.display_name ||
+            "Unknown Profile"
+          }`}
+          size="xl"
+        >
+          <div className="space-y-6">
+            {/* User Section */}
+            <section className="rounded-2xl border border-plum-100 p-4">
+              <div className="mb-4 flex items-center gap-3">
+                <img
+                  src={
+                    selectedConversation.user_profiles?.profile_img ||
+                    DefaultAvatar
+                  }
+                  alt={selectedConversation.user_profiles?.display_name}
+                  className="h-14 w-14 rounded-2xl border border-plum-100 object-cover"
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = DefaultAvatar;
+                  }}
+                />
+                <div className="min-w-0">
+                  <p className="eyebrow">User</p>
+                  <p className="truncate text-lg font-semibold text-gray-900">
+                    {selectedConversation.user_profiles?.display_name || "N/A"}
+                  </p>
                 </div>
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Basic Info */}
-                    <div>
-                      <p className="text-sm text-gray-500">Display Name</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.display_name ||
-                          "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Email</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.email || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Age</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.age || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Gender</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.user_profiles?.gender || "N/A"}
-                      </p>
-                    </div>
+              </div>
+              {renderProfileDetails(
+                selectedConversation.user_profiles,
+                <Field label="Email">
+                  {selectedConversation.user_profiles?.email || "N/A"}
+                </Field>,
+              )}
+              <div className="mt-4">
+                <p className="detail-label">Interests</p>
+                {renderInterests(
+                  selectedConversation.user_profiles?.interests,
+                  "badge-plum",
+                )}
+              </div>
+            </section>
 
-                    {/* Location Info */}
-                    <div>
-                      <p className="text-sm text-gray-500">Country</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.country || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">State</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.state || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">City</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.city || "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Physical Attributes */}
-                    <div>
-                      <p className="text-sm text-gray-500">Height</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.height
-                          ? `${selectedConversation.user_profiles.height} cm`
-                          : "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Body Type</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.user_profiles?.body_type || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Hair Color</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.user_profiles?.hair_color ||
-                          "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Eye Color</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.user_profiles?.eye_color || "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Lifestyle */}
-                    <div>
-                      <p className="text-sm text-gray-500">Tattoo</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.tattoo
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Piercing</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.piercing
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Smoker</p>
-                      <p className="font-medium">
-                        {selectedConversation.user_profiles?.smoker
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Relationship</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.user_profiles?.relationship ||
-                          "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Interests */}
-                    <div className="md:col-span-2">
-                      <p className="text-sm text-gray-500">Interests</p>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {selectedConversation.user_profiles?.interests?.length >
-                        0 ? (
-                          selectedConversation.user_profiles.interests
-                            .slice(0, 10)
-                            .map((interest, idx) => (
-                              <span
-                                key={idx}
-                                className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full"
-                              >
-                                {interest}
-                              </span>
-                            ))
-                        ) : (
-                          <span className="text-gray-400">
-                            No interests listed
-                          </span>
-                        )}
-                        {selectedConversation.user_profiles?.interests?.length >
-                          10 && (
-                          <span className="text-xs text-gray-400">
-                            +
-                            {selectedConversation.user_profiles.interests
-                              .length - 10}{" "}
-                            more
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+            {/* Credits Section */}
+            <section className="rounded-2xl border border-gold-200 bg-gold-50 p-4">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-gold-200 pb-4">
+                <div>
+                  <p className="eyebrow !text-gold-700">
+                    Credits &amp; Transactions
+                  </p>
+                  <p className="mt-1 text-3xl font-semibold text-gray-900 tabular-nums">
+                    {selectedConversation.user_credits?.balance || 0}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Current balance available for messaging
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="detail-label">Last Updated</p>
+                  <p className="text-sm font-medium text-gray-700">
+                    {selectedConversation.user_credits?.updated_at
+                      ? formatDate(selectedConversation.user_credits.updated_at)
+                      : "N/A"}
+                  </p>
                 </div>
               </div>
 
-              {/* ✅ CREDITS SECTION - NEW */}
-              <div className="mb-8">
-                <div className="mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600">
-                    💰
-                  </span>
-                  <span className="font-semibold text-gray-800 text-lg">
-                    Credits & Transactions
-                  </span>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl bg-white p-3 text-center">
+                  <p className="text-2xl font-semibold text-plum-600 tabular-nums">
+                    {selectedConversation.user_credits?.total_purchased || 0}
+                  </p>
+                  <p className="text-xs text-gray-500">Total Purchased</p>
                 </div>
-                <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
-                  {/* Credit Balance - Big Card */}
-                  <div className="flex items-center justify-between mb-4 pb-4 border-b border-green-200">
-                    <div>
-                      <p className="text-sm text-gray-500">Current Balance</p>
-                      <p className="text-3xl font-bold text-green-600">
-                        {selectedConversation.user_credits?.balance || 0}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Credits available for messaging
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-gray-500">Last Updated</p>
-                      <p className="text-sm font-medium text-gray-700">
-                        {selectedConversation.user_credits?.updated_at
-                          ? formatDate(
-                              selectedConversation.user_credits.updated_at,
-                            )
-                          : "N/A"}
-                      </p>
-                    </div>
-                  </div>
+                <div className="rounded-xl bg-white p-3 text-center">
+                  <p className="text-2xl font-semibold text-gold-700 tabular-nums">
+                    {selectedConversation.user_credits?.total_used || 0}
+                  </p>
+                  <p className="text-xs text-gray-500">Total Used</p>
+                </div>
+                <div className="rounded-xl bg-white p-3 text-center">
+                  <p className="text-2xl font-semibold text-emerald-600 tabular-nums">
+                    {selectedConversation.user_credits?.total_purchased -
+                      selectedConversation.user_credits?.total_used || 0}
+                  </p>
+                  <p className="text-xs text-gray-500">Available</p>
+                </div>
+              </div>
 
-                  {/* Quick Stats */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="bg-white/70 rounded-lg p-3 text-center">
-                      <p className="text-2xl font-bold text-blue-600">
-                        {selectedConversation.user_credits?.total_purchased ||
-                          0}
-                      </p>
-                      <p className="text-xs text-gray-500">Total Purchased</p>
-                    </div>
-                    <div className="bg-white/70 rounded-lg p-3 text-center">
-                      <p className="text-2xl font-bold text-purple-600">
-                        {selectedConversation.user_credits?.total_used || 0}
-                      </p>
-                      <p className="text-xs text-gray-500">Total Used</p>
-                    </div>
-                    <div className="bg-white/70 rounded-lg p-3 text-center">
-                      <p className="text-2xl font-bold text-orange-600">
-                        {selectedConversation.user_credits?.total_purchased -
-                          selectedConversation.user_credits?.total_used || 0}
-                      </p>
-                      <p className="text-xs text-gray-500">Available</p>
-                    </div>
+              {selectedConversation.transactions?.length > 0 && (
+                <div className="mt-4 border-t border-gold-200 pt-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-sm font-semibold text-gray-700">
+                      Recent Transactions
+                    </p>
+                    <span className="text-xs text-gray-400">
+                      ({selectedConversation.transactions.length} total)
+                    </span>
                   </div>
-
-                  {/* Recent Transactions (if you have a transactions table) */}
-                  {selectedConversation.transactions?.length > 0 && (
-                    <div className="mt-4 pt-4 border-t border-green-200">
-                      <div className="flex items-center justify-between mb-3">
-                        <p className="text-sm font-semibold text-gray-700">
-                          Recent Transactions
-                        </p>
+                  <div className="max-h-32 space-y-2 overflow-y-auto">
+                    {selectedConversation.transactions.slice(0, 5).map((tx) => (
+                      <div
+                        key={tx.id}
+                        className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-sm"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={
+                              tx.amount > 0
+                                ? "font-semibold text-emerald-600"
+                                : "font-semibold text-red-600"
+                            }
+                          >
+                            {tx.amount > 0 ? "+" : ""}
+                            {tx.amount}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {tx.type || "Transaction"}
+                          </span>
+                        </div>
                         <span className="text-xs text-gray-400">
-                          ({selectedConversation.transactions.length} total)
+                          {formatDate(tx.created_at)}
                         </span>
                       </div>
-                      <div className="space-y-2 max-h-32 overflow-y-auto">
-                        {selectedConversation.transactions
-                          .slice(0, 5)
-                          .map((tx) => (
-                            <div
-                              key={tx.id}
-                              className="flex items-center justify-between bg-white/70 rounded-lg px-3 py-2 text-sm"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={
-                                    tx.amount > 0
-                                      ? "text-green-600"
-                                      : "text-red-600"
-                                  }
-                                >
-                                  {tx.amount > 0 ? "+" : ""}
-                                  {tx.amount}
-                                </span>
-                                <span className="text-gray-500 text-xs">
-                                  {tx.type || "Transaction"}
-                                </span>
-                              </div>
-                              <span className="text-xs text-gray-400">
-                                {formatDate(tx.created_at)}
-                              </span>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* No transactions message */}
-                  {!selectedConversation.transactions?.length && (
-                    <div className="mt-4 pt-4 border-t border-green-200">
-                      <p className="text-sm text-gray-500 text-center">
-                        No recent transactions
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Fictional Profile Section */}
-              <div className="mb-8">
-                <div className="mb-4 flex items-center gap-2">
-                  <img
-                    src={
-                      selectedConversation.fictional_profiles?.image_url ||
-                      DefaultAvatar
-                    }
-                    alt={selectedConversation.fictional_profiles?.display_name}
-                    className="w-14 h-14 rounded-xl object-cover border-2 border-white/30"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = DefaultAvatar;
-                    }}
-                  />
-                  <span className="font-semibold text-gray-800 text-lg">
-                    Fictional Profile Details
-                  </span>
-                </div>
-
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Basic Info */}
-                    <div>
-                      <p className="text-sm text-gray-500">Display Name</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles
-                          ?.display_name || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Real Name</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.name || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Age</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.age || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Gender</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.fictional_profiles?.gender ||
-                          "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Location Info */}
-                    <div>
-                      <p className="text-sm text-gray-500">Country</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.country ||
-                          "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">State</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.state ||
-                          "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">City</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.city || "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Physical Attributes */}
-                    <div>
-                      <p className="text-sm text-gray-500">Height</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.height
-                          ? `${selectedConversation.fictional_profiles.height} cm`
-                          : "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Body Type</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.fictional_profiles?.body_type ||
-                          "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Hair Color</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.fictional_profiles?.hair_color ||
-                          "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Eye Color</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.fictional_profiles?.eye_color ||
-                          "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Lifestyle */}
-                    <div>
-                      <p className="text-sm text-gray-500">Tattoo</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.tattoo
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Piercing</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.piercing
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Smoker</p>
-                      <p className="font-medium">
-                        {selectedConversation.fictional_profiles?.smoker
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Relationship</p>
-                      <p className="font-medium capitalize">
-                        {selectedConversation.fictional_profiles
-                          ?.relationship || "N/A"}
-                      </p>
-                    </div>
-
-                    {/* Bio */}
-                    <div className="md:col-span-2">
-                      <p className="text-sm text-gray-500">Bio</p>
-                      <p className="text-sm text-gray-700 mt-1">
-                        {selectedConversation.fictional_profiles?.bio ||
-                          "No bio available"}
-                      </p>
-                    </div>
-
-                    {/* Interests */}
-                    <div className="md:col-span-2">
-                      <p className="text-sm text-gray-500">Interests</p>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {selectedConversation.fictional_profiles?.interests
-                          ?.length > 0 ? (
-                          selectedConversation.fictional_profiles.interests
-                            .slice(0, 10)
-                            .map((interest, idx) => (
-                              <span
-                                key={idx}
-                                className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full"
-                              >
-                                {interest}
-                              </span>
-                            ))
-                        ) : (
-                          <span className="text-gray-400">
-                            No interests listed
-                          </span>
-                        )}
-                        {selectedConversation.fictional_profiles?.interests
-                          ?.length > 10 && (
-                          <span className="text-xs text-gray-400">
-                            +
-                            {selectedConversation.fictional_profiles.interests
-                              .length - 10}{" "}
-                            more
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Conversation Info */}
-              <div className="mb-8">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600">
-                    💬
-                  </span>
-                  Conversation Info
-                </h3>
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-gray-500">Started</p>
-                      <p className="font-medium">
-                        {formatDate(selectedConversation.created_at)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Last Message</p>
-                      <p className="font-medium">
-                        {selectedConversation.last_message_at
-                          ? formatDate(selectedConversation.last_message_at)
-                          : "No messages"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">
-                        Last Message Preview
-                      </p>
-                      <p className="font-medium">
-                        {selectedConversation.last_message_preview ||
-                          "No messages"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Assigned Operator</p>
-                      <p className="font-medium">
-                        {selectedConversation.operator?.username ||
-                          "Not assigned"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Started by Flirt</p>
-                      <p className="font-medium">
-                        {selectedConversation.started_by_flirt
-                          ? "✅ Yes"
-                          : "❌ No"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Category</p>
-                      <p className="font-medium">
-                        {selectedConversation.category || "General"}
-                      </p>
-                    </div>
-                  </div>
+              {!selectedConversation.transactions?.length && (
+                <p className="mt-4 border-t border-gold-200 pt-4 text-center text-sm text-gray-500">
+                  No recent transactions
+                </p>
+              )}
+            </section>
+
+            {/* Profile Section */}
+            <section className="rounded-2xl border border-plum-100 p-4">
+              <div className="mb-4 flex items-center gap-3">
+                <img
+                  src={
+                    selectedConversation.fictional_profiles?.image_url ||
+                    DefaultAvatar
+                  }
+                  alt={selectedConversation.fictional_profiles?.display_name}
+                  className="h-14 w-14 rounded-2xl border border-plum-100 object-cover"
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = DefaultAvatar;
+                  }}
+                />
+                <div className="min-w-0">
+                  <p className="eyebrow">Profile</p>
+                  <p className="truncate text-lg font-semibold text-gray-900">
+                    {selectedConversation.fictional_profiles?.display_name ||
+                      "N/A"}
+                  </p>
                 </div>
               </div>
+              {renderProfileDetails(
+                selectedConversation.fictional_profiles,
+                <Field label="Real Name">
+                  {selectedConversation.fictional_profiles?.name || "N/A"}
+                </Field>,
+              )}
+              <div className="mt-4">
+                <p className="detail-label">Bio</p>
+                <p className="mt-1 text-sm text-gray-700">
+                  {selectedConversation.fictional_profiles?.bio ||
+                    "No bio available"}
+                </p>
+              </div>
+              <div className="mt-4">
+                <p className="detail-label">Interests</p>
+                {renderInterests(
+                  selectedConversation.fictional_profiles?.interests,
+                  "badge-gold",
+                )}
+              </div>
+            </section>
 
-              {/* Message History */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
-                    📝
-                  </span>
-                  Message History
-                  <span className="text-sm font-normal text-gray-400 ml-2">
-                    ({selectedConversation.messages?.length || 0} messages)
-                  </span>
-                </h3>
-                <div className="bg-gray-50 rounded-xl p-4 max-h-64 overflow-y-auto">
-                  {selectedConversation.messages?.length > 0 ? (
-                    <div className="space-y-3">
-                      {selectedConversation.messages.map((msg) => (
+            {/* Conversation Info */}
+            <section className="rounded-2xl border border-plum-100 bg-plum-50/40 p-4">
+              <p className="eyebrow mb-3">Conversation Info</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Started">
+                  {formatDate(selectedConversation.created_at)}
+                </Field>
+                <Field label="Last Message">
+                  {selectedConversation.last_message_at
+                    ? formatDate(selectedConversation.last_message_at)
+                    : "No messages"}
+                </Field>
+                <Field label="Assigned Operator">
+                  {selectedConversation.operator?.username || "Not assigned"}
+                </Field>
+                <Field label="Started by Flirt">
+                  {yesNo(selectedConversation.started_by_flirt)}
+                </Field>
+                <Field label="Category">
+                  {selectedConversation.category || "General"}
+                </Field>
+                <Field label="Last Message Preview" className="sm:col-span-2 lg:col-span-1">
+                  {selectedConversation.last_message_preview || "No messages"}
+                </Field>
+              </div>
+            </section>
+
+            {/* Message History */}
+            <section>
+              <div className="mb-3 flex items-center gap-2">
+                <p className="eyebrow">Message History</p>
+                <span className="badge badge-gray">
+                  {selectedConversation.messages?.length || 0} messages
+                </span>
+              </div>
+              <div className="max-h-80 overflow-y-auto rounded-2xl border border-plum-100 bg-canvas p-4">
+                {selectedConversation.messages?.length > 0 ? (
+                  <div className="space-y-3">
+                    {selectedConversation.messages.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={`flex ${msg.sender_type === "real_user" ? "justify-end" : "justify-start"}`}
+                      >
                         <div
-                          key={msg.id}
-                          className={`flex ${msg.sender_type === "real_user" ? "justify-end" : "justify-start"}`}
+                          className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 sm:max-w-[70%] ${
+                            msg.sender_type === "real_user"
+                              ? "rounded-br-md text-white"
+                              : "rounded-bl-md border border-plum-100 bg-white text-gray-800"
+                          }`}
+                          style={
+                            msg.sender_type === "real_user"
+                              ? {
+                                  backgroundImage:
+                                    "linear-gradient(110deg, #7d3f61, #a95f78)",
+                                }
+                              : undefined
+                          }
                         >
-                          <div
-                            className={`max-w-[70%] rounded-lg p-3 ${
-                              msg.sender_type === "real_user"
-                                ? "bg-blue-500 text-white"
-                                : "bg-gray-200 text-gray-800"
-                            }`}
-                          >
-                            <p className="text-sm">{msg.content || "📷"}</p>
-                            <div className="flex flex-col mt-1">
-                              <p
-                                className={`text-xs ${
-                                  msg.sender_type === "real_user"
-                                    ? "text-blue-100"
-                                    : "text-gray-500"
-                                }`}
-                              >
-                                {formatDate(msg.created_at)}
-                              </p>
-                              {msg.sender_type === "fictional" &&
-                                msg.operator_accounts && (
-                                  <p className="text-xs mt-0.5 flex items-center gap-1 text-gray-500">
-                                    <span>👤</span>
-                                    <span>
-                                      {msg.operator_accounts.username}
-                                    </span>
-                                  </p>
-                                )}
-                            </div>
+                          <p className="text-sm break-words whitespace-pre-wrap">
+                            {msg.content || (
+                              <span className="inline-flex items-center gap-1 opacity-80">
+                                <Icon name="image" className="h-4 w-4" />
+                                Photo
+                              </span>
+                            )}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2">
+                            <p
+                              className={`text-[11px] ${
+                                msg.sender_type === "real_user"
+                                  ? "text-white/70"
+                                  : "text-gray-400"
+                              }`}
+                            >
+                              {formatDate(msg.created_at)}
+                            </p>
+                            {msg.sender_type === "fictional" &&
+                              msg.operator_accounts && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-plum-500">
+                                  <Icon name="user" className="h-3 w-3" />
+                                  {msg.operator_accounts.username}
+                                </span>
+                              )}
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-center text-gray-500 py-8">
-                      No messages in this conversation
-                    </p>
-                  )}
-                </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    icon="chat"
+                    title="No messages in this conversation"
+                  />
+                )}
               </div>
-            </div>
+            </section>
           </div>
-        </div>
+        </Modal>
       )}
     </Layout>
   );

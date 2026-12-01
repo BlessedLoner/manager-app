@@ -1,5 +1,16 @@
 // src/components/Filters/CountryFilter.jsx
 import { useState, useRef, useEffect } from "react";
+import Icon from "../ui/Icon";
+
+const FLAGS = {
+  GB: "🇬🇧",
+  US: "🇺🇸",
+  CA: "🇨🇦",
+  AU: "🇦🇺",
+  ZA: "🇿🇦",
+};
+
+const flagFor = (code) => FLAGS[code] || "🌍";
 
 export default function CountryFilter({ countries, value, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,90 +32,63 @@ export default function CountryFilter({ countries, value, onChange }) {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors min-w-[160px]"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        className={`flex h-10 min-w-[170px] items-center justify-between gap-2 rounded-xl border bg-white px-3 text-sm transition ${
+          isOpen
+            ? "border-plum-500/40 ring-4 ring-plum-500/10"
+            : "border-gray-200 hover:border-plum-500/40"
+        }`}
       >
-        <div className="flex items-center gap-2">
-          {/* Country Flag */}
-          {selectedCountry.code !== "all" && (
-            <span className="text-xl">
-              {selectedCountry.code === "GB"
-                ? "🇬🇧"
-                : selectedCountry.code === "US"
-                  ? "🇺🇸"
-                  : selectedCountry.code === "CA"
-                    ? "🇨🇦"
-                    : selectedCountry.code === "AU"
-                      ? "🇦🇺"
-                      : selectedCountry.code === "ZA"
-                        ? "🇿🇦"
-                        : "🌍"}
+        <span className="flex items-center gap-2">
+          {selectedCountry.code !== "all" ? (
+            <span className="text-base leading-none">
+              {flagFor(selectedCountry.code)}
             </span>
+          ) : (
+            <Icon name="globe" className="h-4 w-4 text-plum-400" />
           )}
-          <span className="text-sm font-medium text-gray-700">
+          <span className="font-medium text-gray-700">
             {selectedCountry.name}
           </span>
-        </div>
-        <svg
-          className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
+        </span>
+        <Icon
+          name="chevronDown"
+          className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+        <div
+          role="listbox"
+          className="absolute top-full left-0 z-40 mt-1.5 max-h-72 w-full min-w-[200px] overflow-y-auto rounded-xl border border-plum-100 bg-white p-1 shadow-pop"
+        >
           {countries.map((country) => (
             <button
+              type="button"
               key={country.code}
               onClick={() => {
                 onChange(country.code);
                 setIsOpen(false);
               }}
-              className={`w-full flex items-center gap-2 px-4 py-2 text-left hover:bg-gray-50 transition-colors ${
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                 value === country.code
-                  ? "bg-primary/10 text-primary"
-                  : "text-gray-700"
+                  ? "bg-plum-50 font-semibold text-plum-700"
+                  : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              {country.code !== "all" && (
-                <span className="text-lg">
-                  {country.code === "GB"
-                    ? "🇬🇧"
-                    : country.code === "US"
-                      ? "🇺🇸"
-                      : country.code === "CA"
-                        ? "🇨🇦"
-                        : country.code === "AU"
-                          ? "🇦🇺"
-                          : country.code === "ZA"
-                            ? "🇿🇦"
-                            : "🌍"}
+              {country.code !== "all" ? (
+                <span className="text-base leading-none">
+                  {flagFor(country.code)}
                 </span>
+              ) : (
+                <Icon name="globe" className="h-4 w-4 text-plum-400" />
               )}
-              <span className="text-sm">{country.name}</span>
+              <span>{country.name}</span>
               {value === country.code && (
-                <svg
-                  className="w-4 h-4 ml-auto"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
+                <Icon name="check" className="ml-auto h-4 w-4 text-plum-500" />
               )}
             </button>
           ))}

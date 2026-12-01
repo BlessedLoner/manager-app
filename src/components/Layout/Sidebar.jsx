@@ -1,54 +1,8 @@
 // src/components/Layout/Sidebar.jsx
 import { NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
-
-// Define navigation items with role requirements
-const navigationItems = [
-  {
-    name: "Dashboard",
-    href: "/manager/dashboard",
-    icon: "📊",
-    roles: ["admin", "manager", "viewer"],
-  },
-  {
-    name: "Conversations",
-    href: "/manager/conversations",
-    icon: "💬",
-    roles: ["admin", "manager", "viewer"],
-  },
-  {
-    name: "Message Analytics",
-    href: "/manager/message-analytics",
-    icon: "📨",
-    roles: ["admin", "manager"],
-  }, // NEW
-  {
-    name: "Queue Dashboard",
-    href: "/manager/queue-dashboard",
-    icon: "📋",
-    roles: ["admin"],
-  },
-  { name: "Managers", href: "/manager/managers", icon: "👨‍💼", roles: ["admin"] },
-  {
-    name: "Operators",
-    href: "/manager/operators",
-    icon: "👥",
-    roles: ["admin", "manager"],
-  },
-  { name: "Reports", href: "/manager/reports", icon: "🚨", roles: ["admin"] },
-  {
-    name: "Blocked Profiles",
-    href: "/manager/blocked-profiles",
-    icon: "🚫",
-    roles: ["admin"],
-  },
-  {
-    name: "Security Alerts",
-    href: "/manager/security-alerts",
-    icon: "🔒",
-    roles: ["admin"],
-  },
-];
+import Icon from "../ui/Icon";
+import { navigationItems } from "./navItems";
 
 export default function Sidebar({ isOpen, onClose }) {
   const [userRole, setUserRole] = useState(null);
@@ -65,6 +19,7 @@ export default function Sidebar({ isOpen, onClose }) {
   const filteredNavigation = navigationItems.filter((item) =>
     item.roles.includes(userRole),
   );
+  const sections = [...new Set(filteredNavigation.map((item) => item.section))];
 
   if (loading) {
     return null;
@@ -72,48 +27,106 @@ export default function Sidebar({ isOpen, onClose }) {
 
   return (
     <>
-      {/* Mobile backdrop */}
+      {/* Mobile / tablet backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
+          className="fixed inset-0 z-30 bg-plum-950/60 backdrop-blur-sm lg:hidden"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar */}
-      <div
-        className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 lg:translate-x-0 ${
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col text-white shadow-pop transition-transform duration-300 lg:translate-x-0 lg:shadow-none ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
+        style={{
+          background:
+            "radial-gradient(circle at 0% 0%, rgba(212, 165, 116, 0.16), transparent 40%), linear-gradient(180deg, #20070d 0%, #2e0e16 45%, #4a1c25 100%)",
+        }}
       >
-        <div className="p-6 border-b">
-          <h1 className="text-2xl font-bold text-primary">Manager Portal</h1>
-          <p className="text-xs text-gray-500 mt-1 capitalize">
-            Role: {userRole}
-          </p>
-        </div>
-        <nav className="p-4 space-y-1">
-          {filteredNavigation.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.href}
-              onClick={() => {
-                if (window.innerWidth < 1024) onClose();
+        <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src="/Logo.png"
+              alt=""
+              className="h-8 w-8 shrink-0 rounded-lg object-contain"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
               }}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                  isActive
-                    ? "bg-blue-900 text-white"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`
-              }
-            >
-              <span className="text-xl">{item.icon}</span>
-              <span>{item.name}</span>
-            </NavLink>
+            />
+            <div className="min-w-0">
+              <p className="truncate font-serif text-lg leading-tight font-semibold">
+                StripPals
+              </p>
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-gold-200 uppercase">
+                Manager Portal
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+            aria-label="Close menu"
+          >
+            <Icon name="x" className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          {sections.map((section) => (
+            <div key={section} className="mb-5 last:mb-0">
+              <p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.2em] text-white/40 uppercase">
+                {section}
+              </p>
+              <div className="space-y-1">
+                {filteredNavigation
+                  .filter((item) => item.section === section)
+                  .map((item) => (
+                    <NavLink
+                      key={item.name}
+                      to={item.href}
+                      onClick={() => {
+                        if (window.innerWidth < 1024) onClose();
+                      }}
+                      className={({ isActive }) =>
+                        `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                          isActive
+                            ? "bg-white/10 text-white shadow-[inset_3px_0_0_#d4a574]"
+                            : "text-white/65 hover:bg-white/5 hover:text-white"
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            name={item.icon}
+                            className={`h-[18px] w-[18px] shrink-0 ${
+                              isActive
+                                ? "text-gold-400"
+                                : "text-white/50 group-hover:text-white/80"
+                            }`}
+                          />
+                          <span className="truncate">{item.name}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  ))}
+              </div>
+            </div>
           ))}
         </nav>
-      </div>
+
+        <div className="shrink-0 border-t border-white/10 px-5 py-4">
+          <p className="text-[10px] font-semibold tracking-[0.2em] text-white/40 uppercase">
+            Role
+          </p>
+          <p className="mt-1 text-sm font-medium text-gold-200 capitalize">
+            {userRole}
+          </p>
+        </div>
+      </aside>
     </>
   );
 }

@@ -96,11 +96,11 @@ export default function Layout({ children }) {
   }, [manager]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen overflow-x-clip bg-canvas">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="lg:pl-64">
+      <div className="min-w-0 lg:pl-64">
         <Header onMenuClick={() => setSidebarOpen(true)} />
-        <main className="pt-16">{children}</main>
+        <main className="min-w-0 pt-16">{children}</main>
       </div>
     </div>
   );

@@ -2,6 +2,14 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
+import {
+  Avatar,
+  Icon,
+  Modal,
+  PageHeader,
+  Pagination,
+  TableStateRow,
+} from "../components/ui";
 
 export default function Managers() {
   const [managers, setManagers] = useState([]);
@@ -166,198 +174,162 @@ export default function Managers() {
   const canToggle = userRole === "admin";
   const canAdd = userRole === "admin";
 
+  const colCount = canEdit ? 6 : 5;
+
   return (
     <Layout>
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Managers</h1>
-            <p className="text-gray-500 mt-1">
-              Manage manager accounts (portal access)
-            </p>
-            {userRole && (
-              <p className="text-sm text-gray-400 mt-1">
-                Your role:{" "}
-                <span className="capitalize font-medium">{userRole}</span>
-              </p>
-            )}
-          </div>
-          {canAdd && (
-            <button
-              onClick={() => {
-                setEditingManager(null);
-                setFormData({
-                  username: "",
-                  email: "",
-                  full_name: "",
-                  password: "",
-                  role: "manager",
-                });
-                setShowModal(true);
-              }}
-              className="px-4 py-2 bg-gray-200 text-black rounded-lg hover:bg-gray-300 transition flex items-center gap-2"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              Add Manager
-            </button>
-          )}
-        </div>
-
-        {/* Search Bar */}
-        <div className="bg-gray-50 rounded-xl shadow-sm p-4 mb-6">
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <input
-                type="text"
-                placeholder="Search by username, email, or full name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-            <button
-              onClick={() => fetchManagers()}
-              className="px-4 py-2 bg-gray-300 text-black rounded-lg hover:bg-gray-300 transition"
-            >
-              <svg
-                className="w-6 h-6 text-text-secondary"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
-            {searchTerm && (
+      <div className="page space-y-6">
+        <PageHeader
+          eyebrow="Team"
+          title="Managers"
+          subtitle={
+            userRole
+              ? `Manage manager accounts (portal access) · Your role: ${userRole}`
+              : "Manage manager accounts (portal access)"
+          }
+          actions={
+            canAdd && (
               <button
                 onClick={() => {
-                  setSearchTerm("");
-                  setCurrentPage(1);
+                  setEditingManager(null);
+                  setFormData({
+                    username: "",
+                    email: "",
+                    full_name: "",
+                    password: "",
+                    role: "manager",
+                  });
+                  setShowModal(true);
                 }}
-                className="px-4 py-2 bg-red-400 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+                className="btn btn-primary"
               >
-                Clear
+                <Icon name="plus" className="h-4 w-4" />
+                Add Manager
               </button>
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
 
-        {/* Stats */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <p className="text-gray-600">
-            Total Managers: <span className="font-semibold">{total}</span>
-          </p>
+        {/* Search Bar */}
+        <div className="filter-bar">
+          <div className="relative min-w-[200px] flex-1">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="text"
+              placeholder="Search by username, email, or full name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input pl-9"
+            />
+          </div>
+          <button
+            onClick={() => fetchManagers()}
+            className="btn btn-secondary"
+            title="Refresh"
+          >
+            <Icon name="refresh" className="h-4 w-4" />
+            Refresh
+          </button>
           {searchTerm && (
-            <p className="text-sm text-gray-500 mt-1">
-              Showing results for: "{searchTerm}"
-            </p>
+            <button
+              onClick={() => {
+                setSearchTerm("");
+                setCurrentPage(1);
+              }}
+              className="btn btn-ghost"
+            >
+              <Icon name="x" className="h-4 w-4" />
+              Clear
+            </button>
           )}
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+        <div className="card overflow-hidden">
+          <div className="card-header">
+            <div>
+              <p className="card-title">
+                {total.toLocaleString()} manager{total === 1 ? "" : "s"}
+              </p>
+              {searchTerm && (
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Results for "{searchTerm}"
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Username
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Full Name
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Email
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Role
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Status
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Created
-                  </th>
-                  {canEdit && (
-                    <th className="text-left p-4 font-semibold text-gray-600">
-                      Actions
-                    </th>
-                  )}
+                  <th>Manager</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  {canEdit && <th className="text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={canEdit ? 7 : 6} className="text-center p-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    </td>
-                  </tr>
-                ) : managers.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={canEdit ? 7 : 6}
-                      className="text-center p-8 text-gray-500"
-                    >
-                      No managers found
-                    </td>
-                  </tr>
+                {loading || managers.length === 0 ? (
+                  <TableStateRow
+                    colSpan={colCount}
+                    loading={loading}
+                    empty={!loading}
+                    icon="briefcase"
+                    title="No managers found"
+                  />
                 ) : (
                   managers.map((mgr) => (
-                    <tr key={mgr.id} className="border-b hover:bg-gray-50">
-                      <td className="p-4 font-medium text-gray-900">
-                        {mgr.username}
+                    <tr key={mgr.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={mgr.full_name || mgr.username}
+                            size="h-8 w-8"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-medium text-gray-900">
+                              {mgr.username}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {mgr.full_name || "-"}
+                            </p>
+                          </div>
+                        </div>
                       </td>
-                      <td className="p-4 text-gray-600">
-                        {mgr.full_name || "-"}
-                      </td>
-                      <td className="p-4 text-gray-600">{mgr.email}</td>
-                      <td className="p-4">
+                      <td className="text-gray-600">{mgr.email}</td>
+                      <td>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                          className={`badge capitalize ${
                             mgr.role === "admin"
-                              ? "bg-purple-100 text-purple-700"
+                              ? "badge-plum"
                               : mgr.role === "manager"
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-gray-100 text-gray-700"
+                                ? "badge-gold"
+                                : "badge-gray"
                           }`}
                         >
                           {mgr.role}
                         </span>
                       </td>
-                      <td className="p-4">
+                      <td>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            mgr.is_active
-                              ? "bg-green-100 text-green-700"
-                              : "bg-red-100 text-red-700"
+                          className={`badge ${
+                            mgr.is_active ? "badge-green" : "badge-gray"
                           }`}
                         >
                           {mgr.is_active ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      <td className="p-4 text-sm text-gray-500">
+                      <td className="whitespace-nowrap text-gray-500">
                         {new Date(mgr.created_at).toLocaleDateString()}
                       </td>
                       {canEdit && (
-                        <td className="p-4">
-                          <div className="flex gap-2">
+                        <td>
+                          <div className="flex justify-end gap-1.5">
                             <button
                               onClick={() => {
                                 setEditingManager(mgr);
@@ -370,8 +342,9 @@ export default function Managers() {
                                 });
                                 setShowModal(true);
                               }}
-                              className="text-blue-500 hover:text-blue-700"
+                              className="btn btn-secondary btn-sm"
                             >
+                              <Icon name="edit" className="h-3.5 w-3.5" />
                               Edit
                             </button>
                             {canToggle && (
@@ -379,20 +352,25 @@ export default function Managers() {
                                 onClick={() =>
                                   handleToggleActive(mgr.id, mgr.is_active)
                                 }
-                                className={
+                                className={`btn btn-sm ${
                                   mgr.is_active
-                                    ? "text-yellow-500 hover:text-yellow-700"
-                                    : "text-green-500 hover:text-green-700"
-                                }
+                                    ? "btn-secondary"
+                                    : "btn-success-soft"
+                                }`}
                               >
+                                <Icon
+                                  name={mgr.is_active ? "lock" : "unlock"}
+                                  className="h-3.5 w-3.5"
+                                />
                                 {mgr.is_active ? "Deactivate" : "Activate"}
                               </button>
                             )}
                             {canDelete && (
                               <button
                                 onClick={() => handleDelete(mgr.id)}
-                                className="text-red-500 hover:text-red-700"
+                                className="btn btn-danger-soft btn-sm"
                               >
+                                <Icon name="trash" className="h-3.5 w-3.5" />
                                 Delete
                               </button>
                             )}
@@ -408,43 +386,34 @@ export default function Managers() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center p-4 border-t">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              total={total}
+              pageSize={limit}
+              itemLabel="managers"
+            />
           )}
         </div>
       </div>
 
       {/* Add/Edit Modal - Only show if admin */}
       {showModal && canAdd && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6">
-            <h2 className="text-xl font-bold mb-4">
-              {editingManager ? "Edit Manager" : "Add Manager"}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
+        <Modal
+          onClose={() => setShowModal(false)}
+          title={editingManager ? "Edit Manager" : "Add Manager"}
+          subtitle={
+            editingManager
+              ? `Update ${editingManager.username}'s portal access`
+              : "Give someone access to the manager portal"
+          }
+          size="md"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Username *
-                </label>
+                <label className="field-label">Username *</label>
                 <input
                   type="text"
                   value={formData.username}
@@ -452,38 +421,36 @@ export default function Managers() {
                     setFormData({ ...formData, username: e.target.value })
                   }
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Full Name
-                </label>
+                <label className="field-label">Full Name</label>
                 <input
                   type="text"
                   value={formData.full_name}
                   onChange={(e) =>
                     setFormData({ ...formData, full_name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="input"
                 />
               </div>
+            </div>
+            <div>
+              <label className="field-label">Email *</label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+                required
+                className="input"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email *
-                </label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="field-label">
                   {editingManager
                     ? "New Password (leave empty to keep)"
                     : "Password *"}
@@ -495,43 +462,38 @@ export default function Managers() {
                     setFormData({ ...formData, password: e.target.value })
                   }
                   required={!editingManager}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Role
-                </label>
+                <label className="field-label">Role</label>
                 <select
                   value={formData.role}
                   onChange={(e) =>
                     setFormData({ ...formData, role: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="select"
                 >
                   <option value="viewer">Viewer</option>
                   <option value="manager">Manager</option>
                   <option value="admin">Admin</option>
                 </select>
               </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-primary/90"
-                >
-                  {editingManager ? "Update" : "Create"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            </div>
+            <div className="-mx-5 -mb-4 flex justify-end gap-2 border-t border-plum-100 bg-plum-50/40 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                {editingManager ? "Update" : "Create"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </Layout>
   );

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import { API_BASE } from "../lib/api";
+import Icon from "../components/ui/Icon";
 
 export default function ManagerLogin() {
   const navigate = useNavigate();
@@ -51,56 +52,92 @@ export default function ManagerLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-900 to-secondary-800 flex items-center justify-center p-4">
-      <div className="max-w-md w-full p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Manager Portal</h1>
-          <p className="text-gray-100 mt-2">Sign in to access the dashboard</p>
+    <div
+      className="flex min-h-screen items-center justify-center px-4 py-10"
+      style={{
+        background:
+          "radial-gradient(circle at 85% 15%, rgba(247, 209, 170, 0.25), transparent 45%), linear-gradient(135deg, #20070d 0%, #4a1c25 55%, #683039 100%)",
+      }}
+    >
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <img
+            src="/Logo.png"
+            alt=""
+            className="mx-auto mb-4 h-14 w-14 rounded-2xl object-contain"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+          <p className="text-xs font-semibold tracking-[0.2em] text-gold-200 uppercase">
+            StripPals
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-semibold text-white sm:text-4xl">
+            Manager Portal
+          </h1>
+          <p className="mt-2 text-white/65">Sign in to access the dashboard</p>
         </div>
 
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
-            {error}
-          </div>
-        )}
+        <div className="rounded-3xl bg-white p-6 shadow-pop sm:p-8">
+          {error && (
+            <div className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-100 mb-1">
-              Email Address
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              placeholder="manager@example.com"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="manager-email" className="field-label">
+                Email Address
+              </label>
+              <input
+                id="manager-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                className="input h-12 rounded-2xl px-4"
+                placeholder="manager@example.com"
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-100 mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              placeholder="Enter your password"
-            />
-          </div>
+            <div>
+              <label htmlFor="manager-password" className="field-label">
+                Password
+              </label>
+              <input
+                id="manager-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                className="input h-12 rounded-2xl px-4"
+                placeholder="Enter your password"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-blue-900 text-white rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary h-12 w-full rounded-2xl text-base"
+            >
+              {loading ? (
+                <>
+                  <span className="spinner h-4 w-4 border-white/40 border-t-white" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  <Icon name="lock" className="h-4 w-4" />
+                  Sign In
+                </>
+              )}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

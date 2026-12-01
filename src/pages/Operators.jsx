@@ -2,6 +2,14 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
+import {
+  Avatar,
+  Icon,
+  Modal,
+  PageHeader,
+  Pagination,
+  TableStateRow,
+} from "../components/ui";
 
 export default function Operators() {
   const [operators, setOperators] = useState([]);
@@ -176,233 +184,215 @@ export default function Operators() {
   const canBlock = userRole === "admin";
   const canAdd = userRole === "admin";
 
+  const typeLabel = (type) =>
+    type === "poke"
+      ? "Poke"
+      : type === "outreach"
+        ? "Outreach"
+        : type === "stopped"
+          ? "Stopped"
+          : "Regular";
+  const typeBadge = (type) =>
+    type === "poke"
+      ? "badge-gold"
+      : type === "outreach"
+        ? "badge-blue"
+        : type === "stopped"
+          ? "badge-amber"
+          : "badge-plum";
+  const colCount = canEdit ? 7 : 6;
+
   return (
     <Layout>
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Operators</h1>
-            <p className="text-gray-500 mt-1">Manage operator accounts</p>
-            {userRole && (
-              <p className="text-sm text-gray-400 mt-1">
-                Your role:{" "}
-                <span className="capitalize font-medium">{userRole}</span>
-              </p>
-            )}
-          </div>
-          {canAdd && (
-            <button
-              onClick={() => {
-                setEditingOperator(null);
-                setFormData({
-                  username: "",
-                  email: "",
-                  full_name: "",
-                  password: "",
-                  operator_type: "regular",
-                  role: "operator",
-                });
-                setShowModal(true);
-              }}
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition flex items-center gap-2"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              Add Operator
-            </button>
-          )}
-        </div>
-
-        {/* Search and Filter Bar */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <div className="flex flex-wrap gap-4 items-center">
-            {/* Search Input */}
-            <div className="flex-1 min-w-[200px]">
-              <input
-                type="text"
-                placeholder="Search by username, email, or full name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-
-            {/* ✅ Operator Type Filter Dropdown */}
-            <select
-              value={operatorTypeFilter}
-              onChange={(e) => {
-                setOperatorTypeFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="all">All Operators</option>
-              <option value="regular">Regular Operators</option>
-              <option value="poke">Poke Operators</option>
-              <option value="outreach">Outreach Operators</option>
-              <option value="stopped">Stopped Operators</option>
-            </select>
-
-            {/* Search Button */}
-            <button
-              onClick={() => fetchOperators()}
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-            >
-              <svg
-                className="w-6 h-6 text-text-secondary"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
-
-            {/* Clear Button */}
-            {searchTerm && (
+      <div className="page space-y-6">
+        <PageHeader
+          eyebrow="Team"
+          title="Operators"
+          subtitle={
+            userRole
+              ? `Manage operator accounts · Your role: ${userRole}`
+              : "Manage operator accounts"
+          }
+          actions={
+            canAdd && (
               <button
                 onClick={() => {
-                  setSearchTerm("");
-                  setCurrentPage(1);
+                  setEditingOperator(null);
+                  setFormData({
+                    username: "",
+                    email: "",
+                    full_name: "",
+                    password: "",
+                    operator_type: "regular",
+                    role: "operator",
+                  });
+                  setShowModal(true);
                 }}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
+                className="btn btn-primary"
               >
-                Clear
+                <Icon name="plus" className="h-4 w-4" />
+                Add Operator
               </button>
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
 
-        {/* Stats */}
-        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-          <p className="text-gray-600">
-            Total Operators: <span className="font-semibold">{total}</span>
-          </p>
+        {/* Search and Filter Bar */}
+        <div className="filter-bar">
+          <div className="relative min-w-[200px] flex-1">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="text"
+              placeholder="Search by username, email, or full name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input pl-9"
+            />
+          </div>
+
+          {/* Operator Type Filter Dropdown */}
+          <select
+            value={operatorTypeFilter}
+            onChange={(e) => {
+              setOperatorTypeFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="select w-auto min-w-[170px]"
+          >
+            <option value="all">All Operators</option>
+            <option value="regular">Regular Operators</option>
+            <option value="poke">Poke Operators</option>
+            <option value="outreach">Outreach Operators</option>
+            <option value="stopped">Stopped Operators</option>
+          </select>
+
+          <button
+            onClick={() => fetchOperators()}
+            className="btn btn-secondary"
+            title="Refresh"
+          >
+            <Icon name="refresh" className="h-4 w-4" />
+            Refresh
+          </button>
+
           {searchTerm && (
-            <p className="text-sm text-gray-500 mt-1">
-              Showing results for: "{searchTerm}"
-            </p>
-          )}
-          {operatorTypeFilter !== "all" && (
-            <p className="text-sm text-gray-500 mt-1">
-              Filtered by:{" "}
-              {operatorTypeFilter === "regular"
-                ? "Regular"
-                : operatorTypeFilter === "poke"
-                  ? "Poke"
-                  : operatorTypeFilter === "outreach"
-                    ? "Outreach"
-                    : "Stopped"}{" "}
-              Operators
-            </p>
+            <button
+              onClick={() => {
+                setSearchTerm("");
+                setCurrentPage(1);
+              }}
+              className="btn btn-ghost"
+            >
+              <Icon name="x" className="h-4 w-4" />
+              Clear
+            </button>
           )}
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+        <div className="card overflow-hidden">
+          <div className="card-header">
+            <div>
+              <p className="card-title">
+                {total.toLocaleString()} operator{total === 1 ? "" : "s"}
+              </p>
+              {(searchTerm || operatorTypeFilter !== "all") && (
+                <p className="mt-0.5 text-xs text-gray-500">
+                  {searchTerm && <>Results for "{searchTerm}"</>}
+                  {searchTerm && operatorTypeFilter !== "all" && " · "}
+                  {operatorTypeFilter !== "all" &&
+                    `${typeLabel(operatorTypeFilter)} operators only`}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Username
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Full Name
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Email
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Role
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Status
-                  </th>
-                  <th className="text-left p-4 font-semibold text-gray-600">
-                    Created
-                  </th>
-                  {canEdit && (
-                    <th className="text-left p-4 font-semibold text-gray-600">
-                      Actions
-                    </th>
-                  )}
+                  <th>Operator</th>
+                  <th>Email</th>
+                  <th>Type</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  {canEdit && <th className="text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={canEdit ? 7 : 6} className="text-center p-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    </td>
-                  </tr>
-                ) : operators.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={canEdit ? 7 : 6}
-                      className="text-center p-8 text-gray-500"
-                    >
-                      {searchTerm
+                {loading || operators.length === 0 ? (
+                  <TableStateRow
+                    colSpan={colCount}
+                    loading={loading}
+                    empty={!loading}
+                    icon="users"
+                    title={
+                      searchTerm
                         ? "No operators found matching your search"
-                        : "No operators found"}
-                    </td>
-                  </tr>
+                        : "No operators found"
+                    }
+                  />
                 ) : (
                   operators.map((op) => (
-                    <tr key={op.id} className="border-b hover:bg-gray-50">
-                      <td className="p-4 font-medium text-gray-900">
-                        {op.username}
+                    <tr key={op.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <Avatar name={op.full_name || op.username} size="h-8 w-8" />
+                          <div className="min-w-0">
+                            <p className="font-medium text-gray-900">
+                              {op.username}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {op.full_name || "-"}
+                            </p>
+                          </div>
+                        </div>
                       </td>
-                      <td className="p-4 text-gray-600">
-                        {op.full_name || "-"}
+                      <td className="text-gray-600">{op.email || "-"}</td>
+                      <td>
+                        <span className={`badge ${typeBadge(op.operator_type)}`}>
+                          {typeLabel(op.operator_type)}
+                        </span>
                       </td>
-                      <td className="p-4 text-gray-600">{op.email}</td>
-                      <td className="p-4">
+                      <td>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                          className={`badge capitalize ${
                             op.role === "admin"
-                              ? "bg-purple-100 text-purple-700"
+                              ? "badge-plum"
                               : op.role === "manager"
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-gray-100 text-gray-700"
+                                ? "badge-gold"
+                                : "badge-gray"
                           }`}
                         >
                           {op.role}
                         </span>
                       </td>
-                      <td className="p-4">
+                      <td>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            op.is_active
-                              ? "bg-green-100 text-green-700"
-                              : "bg-red-100 text-red-700"
+                          className={`badge ${
+                            op.is_blocked
+                              ? "badge-red"
+                              : op.is_active
+                                ? "badge-green"
+                                : "badge-gray"
                           }`}
                         >
-                          {op.is_active ? "Active" : "Inactive"}
+                          {op.is_blocked
+                            ? "Blocked"
+                            : op.is_active
+                              ? "Active"
+                              : "Inactive"}
                         </span>
                       </td>
-                      <td className="p-4 text-sm text-gray-500">
+                      <td className="whitespace-nowrap text-gray-500">
                         {new Date(op.created_at).toLocaleDateString()}
                       </td>
                       {canEdit && (
-                        <td className="p-4">
-                          <div className="flex gap-2">
+                        <td>
+                          <div className="flex justify-end gap-1.5">
                             <button
                               onClick={() => {
                                 setEditingOperator(op);
@@ -415,8 +405,9 @@ export default function Operators() {
                                 });
                                 setShowModal(true);
                               }}
-                              className="text-blue-500 hover:text-blue-700"
+                              className="btn btn-secondary btn-sm"
                             >
+                              <Icon name="edit" className="h-3.5 w-3.5" />
                               Edit
                             </button>
                             {canBlock && (
@@ -424,20 +415,25 @@ export default function Operators() {
                                 onClick={() =>
                                   handleToggleActive(op.id, op.is_active)
                                 }
-                                className={
+                                className={`btn btn-sm ${
                                   op.is_active
-                                    ? "text-yellow-500 hover:text-yellow-700"
-                                    : "text-green-500 hover:text-green-700"
-                                }
+                                    ? "btn-secondary"
+                                    : "btn-success-soft"
+                                }`}
                               >
+                                <Icon
+                                  name={op.is_active ? "lock" : "unlock"}
+                                  className="h-3.5 w-3.5"
+                                />
                                 {op.is_active ? "Deactivate" : "Activate"}
                               </button>
                             )}
                             {canDelete && (
                               <button
                                 onClick={() => handleDelete(op.id)}
-                                className="text-red-500 hover:text-red-700"
+                                className="btn btn-danger-soft btn-sm"
                               >
+                                <Icon name="trash" className="h-3.5 w-3.5" />
                                 Delete
                               </button>
                             )}
@@ -453,43 +449,34 @@ export default function Operators() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center p-4 border-t">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 text-sm bg-gray-100 rounded-lg disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              total={total}
+              pageSize={limit}
+              itemLabel="operators"
+            />
           )}
         </div>
       </div>
 
       {/* Add/Edit Modal - Only show if admin */}
       {showModal && canAdd && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6">
-            <h2 className="text-xl font-bold mb-4">
-              {editingOperator ? "Edit Operator" : "Add Operator"}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
+        <Modal
+          onClose={() => setShowModal(false)}
+          title={editingOperator ? "Edit Operator" : "Add Operator"}
+          subtitle={
+            editingOperator
+              ? `Update ${editingOperator.username}'s account`
+              : "Create a new operator account"
+          }
+          size="md"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Username *
-                </label>
+                <label className="field-label">Username *</label>
                 <input
                   type="text"
                   value={formData.username}
@@ -497,102 +484,91 @@ export default function Operators() {
                     setFormData({ ...formData, username: e.target.value })
                   }
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Full Name
-                </label>
+                <label className="field-label">Full Name</label>
                 <input
                   type="text"
                   value={formData.full_name}
                   onChange={(e) =>
                     setFormData({ ...formData, full_name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="input"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email *
-                </label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {editingOperator
-                    ? "New Password (leave empty to keep)"
-                    : "Password *"}
-                </label>
-                <input
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
-                  required={!editingOperator}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-              {/* Operator Type - What queue they work from */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Operator Type
-                </label>
-                <select
-                  value={formData.operator_type}
-                  onChange={(e) =>
-                    setFormData({ ...formData, operator_type: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="regular">
-                    Regular (Reply to user messages)
-                  </option>
-                  <option value="poke">
-                    Poke (Send first messages to new users)
-                  </option>
-                  <option value="stopped">
-                    Stopped (Re-engage inactive users)
-                  </option>
-                  <option value="outreach">
-                    Outreach (Initiate conversations with potential leads)
-                  </option>
-                </select>
-                <p className="text-xs text-gray-400 mt-1">
-                  Determines which message queue this operator works from
-                </p>
-              </div>
+            </div>
+            <div>
+              <label className="field-label">Email *</label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+                required
+                className="input"
+              />
+            </div>
+            <div>
+              <label className="field-label">
+                {editingOperator
+                  ? "New Password (leave empty to keep)"
+                  : "Password *"}
+              </label>
+              <input
+                type="password"
+                value={formData.password}
+                onChange={(e) =>
+                  setFormData({ ...formData, password: e.target.value })
+                }
+                required={!editingOperator}
+                className="input"
+              />
+            </div>
+            {/* Operator Type - What queue they work from */}
+            <div>
+              <label className="field-label">Operator Type</label>
+              <select
+                value={formData.operator_type}
+                onChange={(e) =>
+                  setFormData({ ...formData, operator_type: e.target.value })
+                }
+                className="select"
+              >
+                <option value="regular">Regular (Reply to user messages)</option>
+                <option value="poke">
+                  Poke (Send first messages to new users)
+                </option>
+                <option value="stopped">
+                  Stopped (Re-engage inactive users)
+                </option>
+                <option value="outreach">
+                  Outreach (Initiate conversations with potential leads)
+                </option>
+              </select>
+              <p className="mt-1 text-xs text-gray-400">
+                Determines which message queue this operator works from
+              </p>
+            </div>
 
-              {/* Permission Role - Hidden or fixed value */}
-              <input type="hidden" name="role" value="operator" />
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
-                >
-                  {editingOperator ? "Update" : "Create"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            {/* Permission Role - Hidden or fixed value */}
+            <input type="hidden" name="role" value="operator" />
+            <div className="-mx-5 -mb-4 flex justify-end gap-2 border-t border-plum-100 bg-plum-50/40 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                {editingOperator ? "Update" : "Create"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </Layout>
   );
