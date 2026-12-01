@@ -70,7 +70,7 @@ export default function ManagerLogin() {
             }}
           />
           <p className="text-xs font-semibold tracking-[0.2em] text-gold-200 uppercase">
-            StripPals
+            Team access
           </p>
           <h1 className="mt-1 font-serif text-3xl font-semibold text-white sm:text-4xl">
             Manager Portal

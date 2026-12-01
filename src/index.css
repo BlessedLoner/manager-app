@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* StripPals manager: plum + gold brand tokens */
+/* Manager app: plum + gold brand tokens */
 @theme {
   --color-primary: #8b4b6b;
 

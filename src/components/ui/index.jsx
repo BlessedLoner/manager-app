@@ -1,5 +1,5 @@
 // src/components/ui/index.jsx
-// Shared building blocks for the manager pages (StripPals plum/gold look).
+// Shared building blocks for the manager pages (plum/gold look).
 import { useEffect } from "react";
 import Icon from "./Icon";
 

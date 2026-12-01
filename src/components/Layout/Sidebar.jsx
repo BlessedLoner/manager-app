@@ -57,10 +57,10 @@ export default function Sidebar({ isOpen, onClose }) {
             />
             <div className="min-w-0">
               <p className="truncate font-serif text-lg leading-tight font-semibold">
-                StripPals
+                Manager Portal
               </p>
               <p className="text-[10px] font-semibold tracking-[0.2em] text-gold-200 uppercase">
-                Manager Portal
+                Dashboard
               </p>
             </div>
           </div>
