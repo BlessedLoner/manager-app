@@ -179,16 +179,26 @@ export default function SecurityAlerts() {
                           </div>
                         </div>
                         <span className="badge badge-amber">
-                          {msg.detection_type}
+                          {msg.detection_type === "operator_report"
+                            ? "operator report"
+                            : msg.detection_type}
                         </span>
                       </div>
                       <div className="mt-3 space-y-1.5 rounded-xl bg-gray-50 p-3 text-sm break-words">
                         <p className="text-gray-800">
-                          <span className="font-semibold">Original:</span>{" "}
+                          <span className="font-semibold">
+                            {msg.detection_type === "operator_report"
+                              ? "Report:"
+                              : "Original:"}
+                          </span>{" "}
                           {msg.original_content}
                         </p>
                         <p className="text-gray-500">
-                          <span className="font-semibold">Masked:</span>{" "}
+                          <span className="font-semibold">
+                            {msg.detection_type === "operator_report"
+                              ? "From:"
+                              : "Masked:"}
+                          </span>{" "}
                           {msg.masked_content}
                         </p>
                       </div>
