@@ -226,7 +226,9 @@ export default function Conversations() {
 
   const operatorTypeBadge = (type) => {
     const tone =
-      type === "poke"
+      type === "creator"
+        ? "badge-green"
+        : type === "poke"
         ? "badge-gold"
         : type === "stopped"
           ? "badge-amber"
@@ -367,6 +369,7 @@ export default function Conversations() {
             <option value="regular">Regular Operators</option>
             <option value="poke">Poke Operators</option>
             <option value="stopped">Stopped Operators</option>
+            <option value="creator">Profile Creators</option>
           </select>
 
           <div className="relative min-w-[200px] flex-1">
@@ -408,7 +411,9 @@ export default function Conversations() {
                 ? "Regular"
                 : operatorTypeFilter === "poke"
                   ? "Poke"
-                  : "Stopped"}{" "}
+                  : operatorTypeFilter === "creator"
+                    ? "Profile Creator"
+                    : "Stopped"}{" "}
               Operators
             </span>
           )}

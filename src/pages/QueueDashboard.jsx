@@ -1,6 +1,7 @@
 // src/pages/QueueDashboard.jsx
 import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "../lib/api";
+import { isAdminLike } from "../lib/roles";
 import Layout from "../components/Layout/Layout";
 import {
   EmptyState,
@@ -52,7 +53,7 @@ export default function QueueDashboard() {
   useEffect(() => {
     const managerData = JSON.parse(localStorage.getItem("manager") || "{}");
     setManager(managerData);
-    setIsAdmin(managerData?.role === "admin");
+    setIsAdmin(isAdminLike(managerData?.role));
   }, []);
 
   // Fetch stats function

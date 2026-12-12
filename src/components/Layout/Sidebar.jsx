@@ -3,6 +3,8 @@ import { NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Icon from "../ui/Icon";
 import { navigationItems } from "./navItems";
+import { apiFetch, API_BASE } from "../../lib/api";
+import { isSupervisor } from "../../lib/roles";
 
 export default function Sidebar({ isOpen, onClose }) {
   const [userRole, setUserRole] = useState(null);
@@ -14,6 +16,26 @@ export default function Sidebar({ isOpen, onClose }) {
     setUserRole(manager.role || "viewer");
     setLoading(false);
   }, []);
+
+  // Pending profile drafts badge (supervisors only)
+  const [pendingProfiles, setPendingProfiles] = useState(0);
+  useEffect(() => {
+    if (!isSupervisor(userRole)) return undefined;
+    let cancelled = false;
+    apiFetch(`${API_BASE}/manager/profile-drafts?status=pending`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setPendingProfiles(Number(data.pending_count) || 0);
+      })
+      .catch(() => {});
+    const onChange = (e) => setPendingProfiles(Number(e.detail) || 0);
+    window.addEventListener("profile-drafts-pending", onChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("profile-drafts-pending", onChange);
+    };
+  }, [userRole]);
+  const badgeCounts = { pendingProfiles };
 
   // Filter navigation items based on user role
   const filteredNavigation = navigationItems.filter((item) =>
@@ -109,6 +131,11 @@ export default function Sidebar({ isOpen, onClose }) {
                             }`}
                           />
                           <span className="truncate">{item.name}</span>
+                          {item.badge && badgeCounts[item.badge] > 0 && (
+                            <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-gold-400 px-1.5 py-0.5 text-[10px] font-semibold text-plum-950 tabular-nums">
+                              {badgeCounts[item.badge] > 99 ? "99+" : badgeCounts[item.badge]}
+                            </span>
+                          )}
                         </>
                       )}
                     </NavLink>

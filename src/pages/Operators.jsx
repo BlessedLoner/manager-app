@@ -1,6 +1,7 @@
 // src/pages/Operators.jsx
 import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
+import { isAdminLike } from "../lib/roles";
 import Layout from "../components/Layout/Layout";
 import {
   Avatar,
@@ -87,7 +88,7 @@ export default function Operators() {
       password: "***HIDDEN***",
     });
 
-    if (userRole !== "admin") {
+    if (!isAdminLike(userRole)) {
       alert("Only admins can create or edit operators");
       return;
     }
@@ -131,7 +132,7 @@ export default function Operators() {
   };
 
   const handleToggleActive = async (id, currentStatus) => {
-    if (userRole !== "admin") {
+    if (!isAdminLike(userRole)) {
       alert("Only admins can activate or deactivate operators");
       return;
     }
@@ -155,7 +156,7 @@ export default function Operators() {
   };
 
   const handleDelete = async (id) => {
-    if (userRole !== "admin") {
+    if (!isAdminLike(userRole)) {
       alert("Only admins can delete operators");
       return;
     }
@@ -179,13 +180,15 @@ export default function Operators() {
   };
 
   // Check permissions
-  const canEdit = userRole === "admin";
-  const canDelete = userRole === "admin";
-  const canBlock = userRole === "admin";
-  const canAdd = userRole === "admin";
+  const canEdit = isAdminLike(userRole);
+  const canDelete = isAdminLike(userRole);
+  const canBlock = isAdminLike(userRole);
+  const canAdd = isAdminLike(userRole);
 
   const typeLabel = (type) =>
-    type === "poke"
+    type === "creator"
+      ? "Creator"
+      : type === "poke"
       ? "Poke"
       : type === "outreach"
         ? "Outreach"
@@ -193,7 +196,9 @@ export default function Operators() {
           ? "Stopped"
           : "Regular";
   const typeBadge = (type) =>
-    type === "poke"
+    type === "creator"
+      ? "badge-green"
+      : type === "poke"
       ? "badge-gold"
       : type === "outreach"
         ? "badge-blue"
@@ -267,6 +272,7 @@ export default function Operators() {
             <option value="poke">Poke Operators</option>
             <option value="outreach">Outreach Operators</option>
             <option value="stopped">Stopped Operators</option>
+            <option value="creator">Profile Creators</option>
           </select>
 
           <button
@@ -546,6 +552,9 @@ export default function Operators() {
                 </option>
                 <option value="outreach">
                   Outreach (Initiate conversations with potential leads)
+                </option>
+                <option value="creator">
+                  Profile creator (Creates profiles for supervisor review)
                 </option>
               </select>
               <p className="mt-1 text-xs text-gray-400">

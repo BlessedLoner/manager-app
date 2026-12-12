@@ -1,6 +1,7 @@
 // src/pages/Managers.jsx
 import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
+import { isAdminLike, roleBadge, isSupervisor } from "../lib/roles";
 import Layout from "../components/Layout/Layout";
 import {
   Avatar,
@@ -83,7 +84,7 @@ export default function Managers() {
     e.preventDefault();
 
     // Only admin can create/edit managers
-    if (userRole !== "admin") {
+    if (!isAdminLike(userRole)) {
       alert("Only admins can create or edit managers");
       return;
     }
@@ -120,7 +121,7 @@ export default function Managers() {
 
   const handleToggleActive = async (id, currentStatus) => {
     // Only admin can activate/deactivate managers
-    if (userRole !== "admin") {
+    if (!isAdminLike(userRole)) {
       alert("Only admins can activate or deactivate managers");
       return;
     }
@@ -145,7 +146,7 @@ export default function Managers() {
 
   const handleDelete = async (id) => {
     // Only admin can delete managers
-    if (userRole !== "admin") {
+    if (!isAdminLike(userRole)) {
       alert("Only admins can delete managers");
       return;
     }
@@ -169,10 +170,10 @@ export default function Managers() {
   };
 
   // Check permissions
-  const canEdit = userRole === "admin";
-  const canDelete = userRole === "admin";
-  const canToggle = userRole === "admin";
-  const canAdd = userRole === "admin";
+  const canEdit = isAdminLike(userRole);
+  const canDelete = isAdminLike(userRole);
+  const canToggle = isAdminLike(userRole);
+  const canAdd = isAdminLike(userRole);
 
   const colCount = canEdit ? 6 : 5;
 
@@ -304,13 +305,7 @@ export default function Managers() {
                       <td className="text-gray-600">{mgr.email}</td>
                       <td>
                         <span
-                          className={`badge capitalize ${
-                            mgr.role === "admin"
-                              ? "badge-plum"
-                              : mgr.role === "manager"
-                                ? "badge-gold"
-                                : "badge-gray"
-                          }`}
+                          className={`badge capitalize ${roleBadge(mgr.role)}`}
                         >
                           {mgr.role}
                         </span>
@@ -477,6 +472,9 @@ export default function Managers() {
                   <option value="viewer">Viewer</option>
                   <option value="manager">Manager</option>
                   <option value="admin">Admin</option>
+                  {(isSupervisor(userRole) || formData.role === "supervisor") && (
+                    <option value="supervisor">Supervisor</option>
+                  )}
                 </select>
               </div>
             </div>

@@ -183,6 +183,13 @@ const PATHS = {
     </>
   ),
   filter: <path d="M3 5h18l-7 8v6l-4 2v-8Z" />,
+  userCheck: (
+    <>
+      <circle cx="10" cy="8" r="4" />
+      <path d="M3 21v-1a7 7 0 0 1 7-7h1" />
+      <path d="m15 18 2 2 4-4" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className = "h-5 w-5", strokeWidth = 1.8 }) {

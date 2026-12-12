@@ -29,6 +29,7 @@ const OPERATOR_TYPES = [
   { value: "regular", label: "Regular Operators" },
   { value: "poke", label: "Poke Operators" },
   { value: "stopped", label: "Stopped Operators" },
+  { value: "creator", label: "Profile Creators" },
 ];
 
 const MESSAGE_TYPES = [

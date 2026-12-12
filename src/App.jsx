@@ -10,6 +10,7 @@ import BlockedProfiles from "./pages/BlockedProfiles";
 import MessageAnalytics from "./pages/MessageAnalytics";
 import QueueDashboard from "./pages/QueueDashboard"; // ✅ ADD THIS
 import SecurityAlerts from "./pages/SecurityAlerts"; // ✅ ADD THIS
+import ProfileReview from "./pages/ProfileReview";
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -98,6 +99,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <SecurityAlerts />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/profile-review"
+          element={
+            <ProtectedRoute>
+              <ProfileReview />
             </ProtectedRoute>
           }
         />
