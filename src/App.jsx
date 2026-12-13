@@ -1,5 +1,5 @@
 // src/App.jsx (Manager App)
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import ManagerLogin from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Conversations from "./pages/Conversations";
@@ -16,6 +16,7 @@ import ManagerAccess from "./pages/ManagerAccess";
 import StaffChat from "./pages/StaffChat";
 import OwnerOverview from "./pages/OwnerOverview";
 import OwnerStaff from "./pages/OwnerStaff";
+import { useStaffHeartbeat } from "./lib/heartbeat";
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -26,9 +27,19 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+// Mounted once for the whole app: pings /manager/heartbeat while signed in
+function StaffHeartbeat() {
+  const { pathname } = useLocation();
+  const signedIn =
+    Boolean(localStorage.getItem("manager")) && !pathname.startsWith("/manager/login");
+  useStaffHeartbeat(signedIn);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <StaffHeartbeat />
       <Routes>
         <Route path="/manager/login" element={<ManagerLogin />} />
         <Route

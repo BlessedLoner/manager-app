@@ -17,6 +17,7 @@ import {
   OwnerOnly,
   RefreshButton,
 } from "../components/Owner/OwnerShared";
+import { LiveDot } from "../components/Owner/LivePanel";
 import { isOwner, roleBadge } from "../lib/roles";
 import {
   num,
@@ -25,6 +26,7 @@ import {
   useOwnerRange,
   useOwnerSummary,
 } from "../lib/ownerSummary";
+import { onlineIds, useOwnerLive } from "../lib/ownerLive";
 
 const OPERATOR_TYPES = ["regular", "stopped", "poke", "outreach", "creator"];
 const TYPE_LABELS = {
@@ -93,6 +95,15 @@ function downloadCsv(rows, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function OnlineBadge() {
+  return (
+    <span className="badge badge-green">
+      <LiveDot className="h-1.5 w-1.5" />
+      Online now
+    </span>
+  );
+}
+
 function SortHeader({ label, sortKey, sort, onSort, align = "right" }) {
   const active = sort.key === sortKey;
   return (
@@ -135,6 +146,8 @@ export default function OwnerStaff() {
   const allowed = isOwner(role);
   const range = useOwnerRange();
   const { data, error, loading, refresh } = useOwnerSummary(range.from, range.to, allowed);
+  const live = useOwnerLive(allowed);
+  const online = useMemo(() => onlineIds(live.data), [live.data]);
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -291,8 +304,9 @@ export default function OwnerStaff() {
                             <div className="flex items-center gap-3">
                               <Avatar name={nameOf(m)} size="h-8 w-8" />
                               <div className="min-w-0">
-                                <p className="font-medium whitespace-nowrap text-gray-900">
+                                <p className="flex items-center gap-2 font-medium whitespace-nowrap text-gray-900">
                                   {m.username || "–"}
+                                  {online.managers.has(String(m.id)) && <OnlineBadge />}
                                 </p>
                                 <p className="text-xs whitespace-nowrap text-gray-500">
                                   {m.full_name || "–"}
@@ -436,8 +450,9 @@ export default function OwnerStaff() {
                               <div className="flex items-center gap-3">
                                 <Avatar name={nameOf(op)} size="h-8 w-8" />
                                 <div className="min-w-0">
-                                  <p className="font-medium whitespace-nowrap text-gray-900">
+                                  <p className="flex items-center gap-2 font-medium whitespace-nowrap text-gray-900">
                                     {op.username || "–"}
+                                    {online.operators.has(String(op.id)) && <OnlineBadge />}
                                   </p>
                                   <p className="text-xs whitespace-nowrap text-gray-500">
                                     {op.full_name || "–"}

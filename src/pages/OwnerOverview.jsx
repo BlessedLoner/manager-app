@@ -28,6 +28,7 @@ import {
   OwnerOnly,
   RefreshButton,
 } from "../components/Owner/OwnerShared";
+import LivePanel from "../components/Owner/LivePanel";
 import { isOwner } from "../lib/roles";
 import {
   daysBetween,
@@ -40,6 +41,7 @@ import {
   useOwnerRange,
   useOwnerSummary,
 } from "../lib/ownerSummary";
+import { useOwnerLive } from "../lib/ownerLive";
 
 const PLUM = "#8b4b6b";
 const GOLD = "#d4a574";
@@ -145,6 +147,7 @@ export default function OwnerOverview() {
   const allowed = isOwner(role);
   const range = useOwnerRange();
   const { data, error, loading, refresh } = useOwnerSummary(range.from, range.to, allowed);
+  const live = useOwnerLive(allowed);
 
   const currency = summaryCurrency(data);
   const sales = data?.sales || {};
@@ -230,8 +233,6 @@ export default function OwnerOverview() {
     { label: "Credits spent", value: num(sales.credits_spent), icon: "send", tone: "amber" },
     { label: "Credits held now", value: num(sales.credits_held_now), icon: "inbox", tone: "gray",
       hint: "Unspent, all members" },
-    { label: "Online now", value: num(members.online_now), icon: "activity", tone: "green" },
-    { label: "Active today", value: num(members.active_today), icon: "clock", tone: "blue" },
     { label: "New members", value: num(members.new_members), icon: "userCheck", tone: "plum" },
     { label: "Conversion", value: pct(n(members.new_members_who_paid), n(members.new_members)),
       icon: "percent", tone: "gold",
@@ -262,6 +263,8 @@ export default function OwnerOverview() {
             </>
           }
         />
+
+        <LivePanel live={live} />
 
         <DateRangeBar range={range} loading={loading} />
 
@@ -492,7 +495,14 @@ export default function OwnerOverview() {
               <p className="eyebrow mb-3">Members</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard label="Total members" value={num(members.total_members)} icon="users" tone="plum" />
-                <StatCard label="Active today" value={num(members.active_today)} icon="clock" tone="blue" />
+                <StatCard
+                  label="Active today"
+                  value={num(live.data?.members?.active_today)}
+                  icon="clock"
+                  tone="blue"
+                  hint="Your time, live"
+                  loading={live.loading}
+                />
                 <StatCard label="Active 7 days" value={num(members.active_7d)} icon="activity" tone="green" />
                 <StatCard label="Active 30 days" value={num(members.active_30d)} icon="calendar" tone="gold" />
               </div>
