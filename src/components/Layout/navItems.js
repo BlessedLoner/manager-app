@@ -39,6 +39,31 @@ export const navigationItems = [
     badge: "pendingProfiles",
   },
   {
+    name: "Queue control",
+    href: "/manager/queue-control",
+    icon: "pause",
+    section: "Supervisor",
+    roles: ["supervisor"],
+  },
+  {
+    name: "Teams & access",
+    href: "/manager/manager-access",
+    icon: "sliders",
+    section: "Supervisor",
+    roles: ["supervisor"],
+  },
+  {
+    // Supervisors see every manager's thread; everyone else has one thread
+    // with the supervisors.
+    name: "Supervisor chat",
+    supervisorName: "Manager chats",
+    href: "/manager/staff-chat",
+    icon: "messages",
+    section: "Team",
+    roles: ["supervisor", "admin", "manager", "viewer"],
+    badge: "staffChatUnread",
+  },
+  {
     name: "Operators",
     href: "/manager/operators",
     icon: "users",
@@ -51,6 +76,8 @@ export const navigationItems = [
     icon: "briefcase",
     section: "Team",
     roles: ["supervisor", "admin"],
+    // Hidden when a supervisor turned off "Can see the Managers list"
+    hideUnless: "can_see_managers",
   },
   {
     name: "Reports",

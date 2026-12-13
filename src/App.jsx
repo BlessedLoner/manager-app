@@ -11,6 +11,9 @@ import MessageAnalytics from "./pages/MessageAnalytics";
 import QueueDashboard from "./pages/QueueDashboard"; // ✅ ADD THIS
 import SecurityAlerts from "./pages/SecurityAlerts"; // ✅ ADD THIS
 import ProfileReview from "./pages/ProfileReview";
+import QueueControl from "./pages/QueueControl";
+import ManagerAccess from "./pages/ManagerAccess";
+import StaffChat from "./pages/StaffChat";
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -107,6 +110,30 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ProfileReview />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/queue-control"
+          element={
+            <ProtectedRoute>
+              <QueueControl />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/manager-access"
+          element={
+            <ProtectedRoute>
+              <ManagerAccess />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/staff-chat"
+          element={
+            <ProtectedRoute>
+              <StaffChat />
             </ProtectedRoute>
           }
         />

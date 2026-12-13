@@ -46,7 +46,9 @@ export default function Header({ onMenuClick }) {
               {current?.section || "Manager"}
             </p>
             <p className="truncate text-sm font-semibold text-gray-900 sm:text-base">
-              {current?.name || "Manager Portal"}
+              {(manager?.role === "supervisor" && current?.supervisorName) ||
+                current?.name ||
+                "Manager Portal"}
             </p>
           </div>
         </div>

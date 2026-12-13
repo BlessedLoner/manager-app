@@ -5,6 +5,7 @@ import Icon from "../ui/Icon";
 import { navigationItems } from "./navItems";
 import { apiFetch, API_BASE } from "../../lib/api";
 import { isSupervisor } from "../../lib/roles";
+import { getMyView } from "../../lib/myView";
 
 export default function Sidebar({ isOpen, onClose }) {
   const [userRole, setUserRole] = useState(null);
@@ -35,12 +36,51 @@ export default function Sidebar({ isOpen, onClose }) {
       window.removeEventListener("profile-drafts-pending", onChange);
     };
   }, [userRole]);
-  const badgeCounts = { pendingProfiles };
+  // Unread staff chat messages (all roles); errors are skipped quietly
+  const [staffChatUnread, setStaffChatUnread] = useState(0);
+  useEffect(() => {
+    if (!userRole) return undefined;
+    let cancelled = false;
+    const poll = () => {
+      apiFetch(`${API_BASE}/manager/staff-chat/unread`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!cancelled && data) setStaffChatUnread(Number(data.unread) || 0);
+        })
+        .catch(() => {});
+    };
+    poll();
+    const timer = setInterval(poll, 30000);
+    // The chat page announces when it has marked messages as read
+    window.addEventListener("staff-chat-read", poll);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener("staff-chat-read", poll);
+    };
+  }, [userRole]);
+  const badgeCounts = { pendingProfiles, staffChatUnread };
+
+  // What this manager may see (e.g. the Managers list)
+  const [myView, setMyView] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    getMyView().then((view) => {
+      if (!cancelled) setMyView(view);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Filter navigation items based on user role
-  const filteredNavigation = navigationItems.filter((item) =>
-    item.roles.includes(userRole),
+  const filteredNavigation = navigationItems.filter(
+    (item) =>
+      item.roles.includes(userRole) &&
+      !(item.hideUnless && myView && myView[item.hideUnless] === false),
   );
+  const itemLabel = (item) =>
+    isSupervisor(userRole) && item.supervisorName ? item.supervisorName : item.name;
   const sections = [...new Set(filteredNavigation.map((item) => item.section))];
 
   if (loading) {
@@ -130,7 +170,7 @@ export default function Sidebar({ isOpen, onClose }) {
                                 : "text-white/50 group-hover:text-white/80"
                             }`}
                           />
-                          <span className="truncate">{item.name}</span>
+                          <span className="truncate">{itemLabel(item)}</span>
                           {item.badge && badgeCounts[item.badge] > 0 && (
                             <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-gold-400 px-1.5 py-0.5 text-[10px] font-semibold text-plum-950 tabular-nums">
                               {badgeCounts[item.badge] > 99 ? "99+" : badgeCounts[item.badge]}

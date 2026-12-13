@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
 import Layout from "../components/Layout/Layout";
+import ViewLimitsBanner from "../components/ViewLimitsBanner";
 import CountryFilter from "../components/Filters/CountryFilter";
 import DefaultAvatar from "../assets/default-avatar-male.svg";
 import {
@@ -163,6 +164,7 @@ export default function MessageAnalytics() {
   return (
     <Layout>
       <div className="page space-y-6">
+        <ViewLimitsBanner />
         <PageHeader
           eyebrow="Overview"
           title="Message Analytics"

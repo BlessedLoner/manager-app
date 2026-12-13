@@ -5,6 +5,7 @@ import { isAdminLike, roleBadge, isSupervisor } from "../lib/roles";
 import Layout from "../components/Layout/Layout";
 import {
   Avatar,
+  EmptyState,
   Icon,
   Modal,
   PageHeader,
@@ -29,6 +30,8 @@ export default function Managers() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  // A supervisor can turn off this list for a manager (API answers 403)
+  const [forbidden, setForbidden] = useState(false);
   const limit = 20;
 
   // Get current logged-in manager
@@ -67,8 +70,14 @@ export default function Managers() {
           },
         },
       );
+      if (res.status === 403) {
+        setForbidden(true);
+        setManagers([]);
+        return;
+      }
       const data = await res.json();
       if (res.ok) {
+        setForbidden(false);
         setManagers(data.managers || []);
         setTotalPages(data.totalPages || 1);
         setTotal(data.total || 0);
@@ -176,6 +185,22 @@ export default function Managers() {
   const canAdd = isAdminLike(userRole);
 
   const colCount = canEdit ? 6 : 5;
+
+  if (forbidden) {
+    return (
+      <Layout>
+        <div className="page">
+          <div className="card">
+            <EmptyState
+              icon="lock"
+              title="Managers list not available"
+              description="A supervisor has turned off the Managers list for your account."
+            />
+          </div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>

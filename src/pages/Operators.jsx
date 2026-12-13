@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
 import { isAdminLike } from "../lib/roles";
 import Layout from "../components/Layout/Layout";
+import ViewLimitsBanner from "../components/ViewLimitsBanner";
 import {
   Avatar,
   Icon,
@@ -210,6 +211,7 @@ export default function Operators() {
   return (
     <Layout>
       <div className="page space-y-6">
+        <ViewLimitsBanner />
         <PageHeader
           eyebrow="Team"
           title="Operators"
