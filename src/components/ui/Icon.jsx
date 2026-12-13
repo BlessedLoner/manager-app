@@ -211,6 +211,13 @@ const PATHS = {
       <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" />
     </>
   ),
+  download: (
+    <>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className = "h-5 w-5", strokeWidth = 1.8 }) {

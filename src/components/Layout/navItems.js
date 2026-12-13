@@ -1,41 +1,58 @@
 // src/components/Layout/navItems.js
 // Navigation items with the roles allowed to see them.
-// "supervisor" is above "admin" and sees everything an admin sees.
+// "owner" sees everything a supervisor sees; "supervisor" is above "admin"
+// and sees everything an admin sees.
 export const navigationItems = [
+  // Owner section comes first in the sidebar and only the owner sees it
+  {
+    name: "Business overview",
+    href: "/manager/owner",
+    icon: "trendingUp",
+    section: "Owner",
+    roles: ["owner"],
+    end: true,
+  },
+  {
+    name: "Staff performance",
+    href: "/manager/owner/staff",
+    icon: "activity",
+    section: "Owner",
+    roles: ["owner"],
+  },
   {
     name: "Dashboard",
     href: "/manager/dashboard",
     icon: "dashboard",
     section: "Overview",
-    roles: ["supervisor", "admin", "manager", "viewer"],
+    roles: ["owner", "supervisor", "admin", "manager", "viewer"],
   },
   {
     name: "Conversations",
     href: "/manager/conversations",
     icon: "chat",
     section: "Overview",
-    roles: ["supervisor", "admin", "manager", "viewer"],
+    roles: ["owner", "supervisor", "admin", "manager", "viewer"],
   },
   {
     name: "Message Analytics",
     href: "/manager/message-analytics",
     icon: "mail",
     section: "Overview",
-    roles: ["supervisor", "admin", "manager"],
+    roles: ["owner", "supervisor", "admin", "manager"],
   },
   {
     name: "Queue Dashboard",
     href: "/manager/queue-dashboard",
     icon: "queue",
     section: "Overview",
-    roles: ["supervisor", "admin"],
+    roles: ["owner", "supervisor", "admin"],
   },
   {
     name: "Profile Review",
     href: "/manager/profile-review",
     icon: "userCheck",
     section: "Profiles",
-    roles: ["supervisor"],
+    roles: ["owner", "supervisor"],
     badge: "pendingProfiles",
   },
   {
@@ -43,14 +60,14 @@ export const navigationItems = [
     href: "/manager/queue-control",
     icon: "pause",
     section: "Supervisor",
-    roles: ["supervisor"],
+    roles: ["owner", "supervisor"],
   },
   {
     name: "Teams & access",
     href: "/manager/manager-access",
     icon: "sliders",
     section: "Supervisor",
-    roles: ["supervisor"],
+    roles: ["owner", "supervisor"],
   },
   {
     // Supervisors see every manager's thread; everyone else has one thread
@@ -60,7 +77,7 @@ export const navigationItems = [
     href: "/manager/staff-chat",
     icon: "messages",
     section: "Team",
-    roles: ["supervisor", "admin", "manager", "viewer"],
+    roles: ["owner", "supervisor", "admin", "manager", "viewer"],
     badge: "staffChatUnread",
   },
   {
@@ -68,14 +85,14 @@ export const navigationItems = [
     href: "/manager/operators",
     icon: "users",
     section: "Team",
-    roles: ["supervisor", "admin", "manager"],
+    roles: ["owner", "supervisor", "admin", "manager"],
   },
   {
     name: "Managers",
     href: "/manager/managers",
     icon: "briefcase",
     section: "Team",
-    roles: ["supervisor", "admin"],
+    roles: ["owner", "supervisor", "admin"],
     // Hidden when a supervisor turned off "Can see the Managers list"
     hideUnless: "can_see_managers",
   },
@@ -84,20 +101,20 @@ export const navigationItems = [
     href: "/manager/reports",
     icon: "flag",
     section: "Safety",
-    roles: ["supervisor", "admin"],
+    roles: ["owner", "supervisor", "admin"],
   },
   {
     name: "Blocked Profiles",
     href: "/manager/blocked-profiles",
     icon: "ban",
     section: "Safety",
-    roles: ["supervisor", "admin"],
+    roles: ["owner", "supervisor", "admin"],
   },
   {
     name: "Security Alerts",
     href: "/manager/security-alerts",
     icon: "shield",
     section: "Safety",
-    roles: ["supervisor", "admin"],
+    roles: ["owner", "supervisor", "admin"],
   },
 ];

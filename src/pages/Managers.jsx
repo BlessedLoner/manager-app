@@ -1,7 +1,7 @@
 // src/pages/Managers.jsx
 import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/api";
-import { isAdminLike, roleBadge, isSupervisor } from "../lib/roles";
+import { isAdminLike, roleBadge, isSupervisor, isOwner } from "../lib/roles";
 import Layout from "../components/Layout/Layout";
 import {
   Avatar,
@@ -499,6 +499,9 @@ export default function Managers() {
                   <option value="admin">Admin</option>
                   {(isSupervisor(userRole) || formData.role === "supervisor") && (
                     <option value="supervisor">Supervisor</option>
+                  )}
+                  {(isOwner(userRole) || formData.role === "owner") && (
+                    <option value="owner">Owner</option>
                   )}
                 </select>
               </div>

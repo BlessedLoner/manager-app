@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabaseClient";
 import Icon from "../ui/Icon";
 import { Avatar } from "../ui";
 import { navigationItems } from "./navItems";
+import { isSupervisor } from "../../lib/roles";
 
 export default function Header({ onMenuClick }) {
   const navigate = useNavigate();
@@ -24,9 +25,10 @@ export default function Header({ onMenuClick }) {
     navigate("/manager/login");
   };
 
-  const current = navigationItems.find((item) =>
-    location.pathname.startsWith(item.href),
-  );
+  // Longest matching link wins (e.g. /manager/owner/staff over /manager/owner)
+  const current = navigationItems
+    .filter((item) => location.pathname.startsWith(item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
   const displayName = manager?.full_name || manager?.username;
 
   return (
@@ -46,7 +48,7 @@ export default function Header({ onMenuClick }) {
               {current?.section || "Manager"}
             </p>
             <p className="truncate text-sm font-semibold text-gray-900 sm:text-base">
-              {(manager?.role === "supervisor" && current?.supervisorName) ||
+              {(isSupervisor(manager?.role) && current?.supervisorName) ||
                 current?.name ||
                 "Manager Portal"}
             </p>

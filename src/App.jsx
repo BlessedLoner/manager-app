@@ -14,6 +14,8 @@ import ProfileReview from "./pages/ProfileReview";
 import QueueControl from "./pages/QueueControl";
 import ManagerAccess from "./pages/ManagerAccess";
 import StaffChat from "./pages/StaffChat";
+import OwnerOverview from "./pages/OwnerOverview";
+import OwnerStaff from "./pages/OwnerStaff";
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -134,6 +136,22 @@ export default function App() {
           element={
             <ProtectedRoute>
               <StaffChat />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/owner"
+          element={
+            <ProtectedRoute>
+              <OwnerOverview />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/owner/staff"
+          element={
+            <ProtectedRoute>
+              <OwnerStaff />
             </ProtectedRoute>
           }
         />

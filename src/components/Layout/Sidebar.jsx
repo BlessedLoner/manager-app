@@ -149,6 +149,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     <NavLink
                       key={item.name}
                       to={item.href}
+                      end={item.end}
                       onClick={() => {
                         if (window.innerWidth < 1024) onClose();
                       }}
