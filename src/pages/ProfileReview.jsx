@@ -14,6 +14,16 @@ import {
   PageHeader,
 } from "../components/ui";
 
+// Quick reasons for sending a profile back (same keys as the API)
+const REJECT_REASONS = [
+  { key: "photos", label: "Photos" },
+  { key: "bio", label: "Bio or about text" },
+  { key: "username", label: "Username" },
+  { key: "location", label: "Location" },
+  { key: "details", label: "Age or details" },
+  { key: "copy", label: "Looks copied or duplicate" },
+];
+
 const TABS = [
   { value: "pending", label: "Pending" },
   { value: "rejected", label: "Needs changes" },
@@ -458,6 +468,7 @@ export default function ProfileReview() {
 
   const [rejecting, setRejecting] = useState(false);
   const [rejectNote, setRejectNote] = useState("");
+  const [rejectReasons, setRejectReasons] = useState([]);
 
   // Loads the current tab. Callers set loading=true first; state is only
   // updated once the request has finished.
@@ -485,6 +496,7 @@ export default function ProfileReview() {
     setEditing(false);
     setRejecting(false);
     setRejectNote("");
+    setRejectReasons([]);
     setConfirmApprove(false);
     setActionError(null);
   };
@@ -611,10 +623,6 @@ export default function ProfileReview() {
     e?.preventDefault();
     if (!selected || busy) return;
     const note = rejectNote.trim();
-    if (!note) {
-      setActionError({ message: "Please write a note for the creator.", errors: [] });
-      return;
-    }
     setBusy(true);
     setActionError(null);
     try {
@@ -623,7 +631,7 @@ export default function ProfileReview() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ note }),
+          body: JSON.stringify({ note, reasons: rejectReasons }),
         },
       );
       if (!res.ok) {
@@ -631,7 +639,11 @@ export default function ProfileReview() {
         return;
       }
       const name = selected.data?.display_name || selected.display_name || "Profile";
-      await finishAction(`${name} was sent back to the creator with your note.`);
+      await finishAction(
+        note || rejectReasons.length
+          ? `${name} was sent back to the creator with your note.`
+          : `${name} was sent back to the creator.`,
+      );
     } catch (err) {
       console.error("Error rejecting profile:", err);
       setActionError({ message: "Network error. Please try again.", errors: [] });
@@ -853,7 +865,7 @@ export default function ProfileReview() {
       {selected && rejecting && (
         <Modal
           title="Send back for changes"
-          subtitle={`${selectedName} goes back to ${selected.creator?.username || "the creator"} with your note.`}
+          subtitle={`${selectedName} goes back to ${selected.creator?.username || "the creator"} to edit and resubmit.`}
           onClose={() => {
             if (busy) return;
             setRejecting(false);
@@ -875,7 +887,7 @@ export default function ProfileReview() {
               <button
                 type="submit"
                 form="reject-form"
-                disabled={busy || !rejectNote.trim()}
+                disabled={busy}
                 className="btn btn-danger"
               >
                 {busy ? "Sending..." : "Reject and send back"}
@@ -886,19 +898,50 @@ export default function ProfileReview() {
           <form id="reject-form" onSubmit={reject} className="space-y-3">
             <ApiError error={actionError} />
             <div>
+              <p className="field-label">What needs changing? (optional)</p>
+              <div className="flex flex-wrap gap-2">
+                {REJECT_REASONS.map((r) => {
+                  const on = rejectReasons.includes(r.key);
+                  return (
+                    <button
+                      key={r.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setRejectReasons((prev) =>
+                          on ? prev.filter((k) => k !== r.key) : [...prev, r.key],
+                        )
+                      }
+                      className={`inline-flex items-center h-9 px-3.5 rounded-xl border text-sm transition ${
+                        on
+                          ? "border-[#8b4b6b]/40 bg-[#8b4b6b]/10 text-[#683039] font-medium"
+                          : "border-gray-200 bg-white text-gray-700 hover:border-[#8b4b6b]/30"
+                      }`}
+                    >
+                      {r.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
               <label htmlFor="reject-note" className="field-label">
-                Note for the creator (required)
+                Note for the creator (optional)
               </label>
               <textarea
                 id="reject-note"
-                rows={5}
+                rows={4}
+                maxLength={1000}
                 className="input"
                 value={rejectNote}
                 onChange={(e) => setRejectNote(e.target.value)}
                 placeholder="Main photo is blurry, please upload a clearer one"
                 autoFocus
-                required
               />
+              <p className="text-xs text-gray-500 mt-1.5">
+                The creator sees the ticked reasons and your note. You can also send it back
+                without either.
+              </p>
             </div>
           </form>
         </Modal>
